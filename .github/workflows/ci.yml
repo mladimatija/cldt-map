@@ -8,17 +8,30 @@ on:
   pull_request:
     branches: [master]
 
+# A newer push to the same branch or pull request replaces the run in progress.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   ci:
     name: Lint, type-check & build
     runs-on: ubuntu-latest
+    # A run takes about two minutes; one that hangs is stopped long before the
+    # six-hour default.
+    timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
+      # Actions are pinned to a commit; the comment names the release.
+      # Dependabot keeps both in step.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 24
+          # Nothing here pushes: the token is not left in the checkout.
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies

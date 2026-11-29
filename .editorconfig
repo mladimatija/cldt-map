@@ -1,0 +1,23 @@
+root = true
+
+# Tabs for code and JSON, as Prettier formats them (prettier.config.cjs).
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = tab
+tab_width = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# YAML does not allow tabs for indentation.
+[*.{yml,yaml}]
+indent_style = space
+indent_size = 2
+
+[*.toml]
+indent_style = space
+indent_size = 2
+
+# Two trailing spaces are a line break in Markdown.
+[*.md]
+trim_trailing_whitespace = false

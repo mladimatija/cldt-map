@@ -1,0 +1,23 @@
+# Line endings: LF in the repository and in the working tree, on every platform.
+* text=auto eol=lf
+
+# Binary files: never converted, never diffed as text.
+*.png binary
+*.webp binary
+*.ico binary
+*.ttf binary
+*.woff2 binary
+
+# The lockfile is generated: keep it out of language statistics and fold it in diffs.
+package-lock.json linguist-generated=true -diff
+
+# Datasets written by the scripts in scripts/ (enrich-pois, enrich-osm,
+# update-seasonal and the build:* commands), some of them several megabytes:
+# fold them in pull requests and leave them out of language statistics. They
+# stay ordinary text, so a refresh still shows its diff when unfolded.
+public/pois.json linguist-generated=true
+public/trail-osm-tags.json linguist-generated=true
+public/seasonal-status.json linguist-generated=true
+public/data/** linguist-generated=true
+# Hand-curated, not generated.
+public/data/hgss-stations.json linguist-generated=false

@@ -6,6 +6,11 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 10
+    # Wait a few days after a release before proposing it, longer for a major
+    # one. Security updates are separate and are not delayed.
+    cooldown:
+      default-days: 7
+      semver-major-days: 21
     groups:
       typescript-types:
         patterns:
@@ -25,3 +30,10 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
+    groups:
+      # The workflows pin the same actions: one pull request moves them together.
+      actions:
+        patterns:
+          - '*'

@@ -24,17 +24,24 @@ on:
     - cron: '0 6 * * 1'
   workflow_dispatch:
 
+# One refresh at a time; a run in progress finishes, the next one waits.
+concurrency:
+  group: refresh-seasonal-status
+  cancel-in-progress: false
+
 jobs:
   refresh:
     name: Run curator and open PR
     runs-on: ubuntu-latest
+    # A run takes a few minutes.
+    timeout-minutes: 30
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
@@ -47,7 +54,7 @@ jobs:
         run: npm run update-seasonal
 
       - name: Open or update pull request
-        uses: peter-evans/create-pull-request@v8
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           commit-message: 'chore: refresh seasonal trail status data'
           title: 'chore: refresh seasonal trail status data'
