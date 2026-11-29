@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { importGpxFileAsTrack } from '@/lib/imported-tracks';
+import { importTrackFile, isTrackFileName, TRACK_FILE_EXTENSIONS } from '@/lib/imported-tracks';
 import { useMapStore, type MapStoreState } from '@/lib/store';
 import { Button } from '@/components/ui/Button';
 
@@ -20,7 +20,7 @@ export default function GpxImportDropzone(): React.ReactElement {
 		// each other immediately - the ref-based count only updates after a
 		// render and would hand every file in a batch the same color.
 		const currentTracks = useMapStore.getState().importedTracks;
-		const result = await importGpxFileAsTrack(file, currentTracks);
+		const result = await importTrackFile(file, currentTracks);
 		if (result.status === 'ok') {
 			if (result.isNew) addImportedTrack(result.track);
 			return null;
@@ -62,7 +62,7 @@ export default function GpxImportDropzone(): React.ReactElement {
 			e.preventDefault();
 			dragCounter.current = 0;
 			setIsDragging(false);
-			const files = Array.from(e.dataTransfer?.files ?? []).filter((f) => f.name.toLowerCase().endsWith('.gpx'));
+			const files = Array.from(e.dataTransfer?.files ?? []).filter((f) => isTrackFileName(f.name));
 			if (files.length === 0) return;
 			void processFiles(files);
 		};
@@ -92,7 +92,7 @@ export default function GpxImportDropzone(): React.ReactElement {
 			{/* Hidden file picker - triggered from MapControlsImportsPanel */}
 			<input
 				multiple
-				accept=".gpx"
+				accept={TRACK_FILE_EXTENSIONS.join(',')}
 				aria-label={t('pickFile')}
 				className="sr-only"
 				id="gpx-file-input"

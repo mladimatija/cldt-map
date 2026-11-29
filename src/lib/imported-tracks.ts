@@ -2,6 +2,7 @@ import localforage from 'localforage';
 import { MAX_GPX_BYTES, parseGpx, type ParsedTrack, type TrackPoint } from './gpx-parser';
 import type { ImportedTrack, TrackStats } from './store/types';
 import { haversineDistanceM as haversineM } from './haversine';
+import { looksLikeFit, parseFitTrack } from './fit-import';
 import { buildSpatialGrid, type SpatialGrid } from './spatial-grid';
 import { boundsOf, toLeafletBounds } from './geo-bounds';
 import { withoutGpsJumps } from './track-clean';
@@ -20,6 +21,16 @@ function fnv1aHash(str: string): string {
 	let h = 0x811c9dc5;
 	for (let i = 0; i < str.length; i++) {
 		h ^= str.charCodeAt(i);
+		h = (h * 0x01000193) >>> 0;
+	}
+	return h.toString(16).padStart(8, '0');
+}
+
+/** The same hash over raw bytes, for binary recordings. */
+function fnv1aHashBytes(bytes: Uint8Array): string {
+	let h = 0x811c9dc5;
+	for (let i = 0; i < bytes.length; i++) {
+		h ^= bytes[i];
 		h = (h * 0x01000193) >>> 0;
 	}
 	return h.toString(16).padStart(8, '0');
@@ -66,17 +77,7 @@ function trackTiming(track: ImportedTrack): MovingStats {
 	return movingStats(track.points);
 }
 
-async function saveImportedTrack(
-	rawXml: string,
-	parsed: ParsedTrack,
-	existingColorCount: number,
-): Promise<ImportedTrack> {
-	if (rawXml.length > MAX_GPX_BYTES) {
-		// 'too large' is matched by the dropzone's error mapping.
-		throw new Error(`GPX file too large: exceeds maximum of ${MAX_GPX_BYTES / 1024 / 1024} MB`);
-	}
-
-	const id = fnv1aHash(rawXml);
+async function saveImportedTrack(id: string, parsed: ParsedTrack, existingColorCount: number): Promise<ImportedTrack> {
 	const existing = await importedTracksStore.getItem<ImportedTrack>(id);
 	if (existing) return existing;
 
@@ -99,23 +100,30 @@ async function saveImportedTrack(
 	return track;
 }
 
-export type ImportGpxXmlResult =
+export type ImportTrackResult =
 	| { status: 'ok'; track: ImportedTrack; isNew: boolean }
 	| { status: 'empty' }
 	| { status: 'tooLarge' }
 	| { status: 'error' };
 
+async function finishImport(
+	id: string,
+	parsed: ParsedTrack | undefined,
+	existingTracks: readonly ImportedTrack[],
+): Promise<ImportTrackResult> {
+	if (!parsed || parsed.points.length === 0) return { status: 'empty' };
+	const track = await saveImportedTrack(id, parsed, existingTracks.length);
+	const isNew = !existingTracks.some((existing) => existing.id === track.id);
+	return { status: 'ok', track, isNew };
+}
+
 /** Parse GPX XML and persist the first track. Dedupes by content hash. */
-async function importGpxXmlAsTrack(xml: string, existingTracks: readonly ImportedTrack[]): Promise<ImportGpxXmlResult> {
+async function importGpxXmlAsTrack(xml: string, existingTracks: readonly ImportedTrack[]): Promise<ImportTrackResult> {
+	// parseGpx refuses oversized documents itself; the check here keeps the
+	// hash from running over one first.
+	if (xml.length > MAX_GPX_BYTES) return { status: 'tooLarge' };
 	try {
-		const parsed = parseGpx(xml);
-		const firstTrack = parsed.tracks[0];
-		if (!firstTrack || firstTrack.points.length === 0) {
-			return { status: 'empty' };
-		}
-		const track = await saveImportedTrack(xml, firstTrack, existingTracks.length);
-		const isNew = !existingTracks.some((existing) => existing.id === track.id);
-		return { status: 'ok', track, isNew };
+		return await finishImport(fnv1aHash(xml), parseGpx(xml).tracks[0], existingTracks);
 	} catch (err) {
 		const msg = err instanceof Error ? err.message : '';
 		if (msg.includes('large')) return { status: 'tooLarge' };
@@ -123,13 +131,48 @@ async function importGpxXmlAsTrack(xml: string, existingTracks: readonly Importe
 	}
 }
 
-/** Read a GPX file and import its first track. */
-export async function importGpxFileAsTrack(
+/** Parse a FIT recording and persist its track. Dedupes by content hash. A
+ *  FIT file names its sport profile at most ("Hike" on every recording), so
+ *  the file name, which watches date, names the track. */
+async function importFitBytesAsTrack(
+	bytes: Uint8Array,
+	fallbackName: string,
+	existingTracks: readonly ImportedTrack[],
+): Promise<ImportTrackResult> {
+	if (bytes.length > MAX_GPX_BYTES) return { status: 'tooLarge' };
+	try {
+		const parsed = await parseFitTrack(bytes);
+		return await finishImport(fnv1aHashBytes(bytes), { ...parsed, name: fallbackName || parsed.name }, existingTracks);
+	} catch {
+		return { status: 'error' };
+	}
+}
+
+/** Read a recorded track file (GPX, or FIT as watches write them) and import
+ *  its track. The format is told from the file's first bytes, not its name. */
+export async function importTrackFile(
 	file: File,
 	existingTracks: readonly ImportedTrack[],
-): Promise<ImportGpxXmlResult> {
-	const xml = await file.text();
-	return importGpxXmlAsTrack(xml, existingTracks);
+): Promise<ImportTrackResult> {
+	try {
+		const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+		if (looksLikeFit(head)) {
+			if (file.size > MAX_GPX_BYTES) return { status: 'tooLarge' };
+			const fallbackName = file.name.replace(/\.[^.]+$/, '');
+			return await importFitBytesAsTrack(new Uint8Array(await file.arrayBuffer()), fallbackName, existingTracks);
+		}
+		return await importGpxXmlAsTrack(await file.text(), existingTracks);
+	} catch {
+		return { status: 'error' };
+	}
+}
+
+/** File extensions the track import accepts, for file pickers and drops. */
+export const TRACK_FILE_EXTENSIONS = ['.gpx', '.fit'] as const;
+
+export function isTrackFileName(name: string): boolean {
+	const lower = name.toLowerCase();
+	return TRACK_FILE_EXTENSIONS.some((ext) => lower.endsWith(ext));
 }
 
 export async function loadImportedTracks(): Promise<ImportedTrack[]> {

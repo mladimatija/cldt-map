@@ -3,7 +3,7 @@
 import React, { useRef, useState } from 'react';
 import { IoCloudUploadOutline, IoLinkOutline, IoUnlinkOutline } from 'react-icons/io5';
 import { useTranslations } from 'next-intl';
-import { importGpxFileAsTrack } from '@/lib/imported-tracks';
+import { importTrackFile } from '@/lib/imported-tracks';
 import {
 	buildJournalTrackAttachment,
 	computeIndicesForTrailRange,
@@ -84,7 +84,7 @@ export function JournalTrackAttachControls({
 		setError(null);
 		try {
 			const currentTracks = useMapStore.getState().importedTracks;
-			const result = await importGpxFileAsTrack(file, currentTracks);
+			const result = await importTrackFile(file, currentTracks);
 			if (result.status !== 'ok') {
 				setError(t('importWaypointsError'));
 				return;
@@ -282,7 +282,7 @@ export function JournalTrackAttachControls({
 				</>
 			)}
 			<input
-				accept=".gpx,application/gpx+xml"
+				accept=".gpx,.fit,application/gpx+xml"
 				className="hidden"
 				ref={fileInputRef}
 				type="file"
