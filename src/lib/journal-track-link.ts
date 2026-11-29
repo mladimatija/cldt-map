@@ -10,6 +10,7 @@ import { buildSpatialGrid, type SpatialGrid } from './spatial-grid';
 import type { ImportedTrack, JournalPreview } from './store/types';
 import type { JournalEntry, JournalTrackLink } from './user-waypoints';
 import { boundsOf, toLeafletBounds } from './geo-bounds';
+import { movingStats } from './track-timing';
 
 export type ResolveTrackLinkResult =
 	| { status: 'none' }
@@ -123,11 +124,10 @@ export function formatRecordedStats(points: readonly TrackPoint[]): RecordedStat
 	let elapsedSec = 0;
 	let movingSec = 0;
 	if (timed.length >= 2) {
-		elapsedSec = (timed[timed.length - 1].time!.getTime() - timed[0].time!.getTime()) / 1000;
-		for (let i = 1; i < timed.length; i++) {
-			const deltaMs = timed[i].time!.getTime() - timed[i - 1].time!.getTime();
-			if (deltaMs > 0 && deltaMs <= 120_000) movingSec += deltaMs / 1000;
-		}
+		elapsedSec = Math.max(0, (timed[timed.length - 1].time!.getTime() - timed[0].time!.getTime()) / 1000);
+		// A slice of the stored (simplified) track: judged over stretches, so a
+		// straight section with few points still counts as walking.
+		movingSec = Math.min(movingStats(points).movingSec, elapsedSec);
 	}
 	return { distanceM, elapsedSec, movingSec };
 }

@@ -904,6 +904,10 @@ export interface ImportedTrack {
 	/** Hidden from the map without deleting; undefined means visible
 	 *  (pre-feature tracks stay shown). */
 	visible?: boolean;
+	/** Moving time and stops measured on the full recording at import, before
+	 *  `points` was simplified. Undefined for recordings without timestamps and
+	 *  for tracks imported before this was kept. */
+	timing?: { movingSec: number; stopCount: number };
 }
 
 export interface TrackStats {
@@ -917,7 +921,7 @@ export interface TrackStats {
 	/** Cumulative ascent / descent (m) over the recorded elevation, 5 m hysteresis. 0 if no elevation. */
 	elevationGainM: number;
 	elevationLossM: number;
-	/** Number of pauses longer than 2 min (the gaps excluded from moving time). */
+	/** Number of standstills of at least 2 min (excluded from moving time). */
 	stopCount: number;
 	/** movingTime / elapsedTime as a percent; 0 if no timestamps. */
 	movingEfficiencyPct: number;

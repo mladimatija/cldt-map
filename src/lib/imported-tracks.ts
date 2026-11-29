@@ -1,9 +1,10 @@
 import localforage from 'localforage';
-import { MAX_GPX_BYTES, parseGpx, type ParsedTrack } from './gpx-parser';
+import { MAX_GPX_BYTES, parseGpx, type ParsedTrack, type TrackPoint } from './gpx-parser';
 import type { ImportedTrack, TrackStats } from './store/types';
 import { haversineDistanceM as haversineM } from './haversine';
 import { buildSpatialGrid, type SpatialGrid } from './spatial-grid';
 import { boundsOf, toLeafletBounds } from './geo-bounds';
+import { movingStats, type MovingStats } from './track-timing';
 
 const importedTracksStore = localforage.createInstance({
 	name: 'cldt-map',
@@ -44,8 +45,10 @@ function isValidImportedTrack(value: unknown): value is ImportedTrack {
 const SIMPLIFY_TOLERANCE_M = 5;
 
 /** Iterative Douglas-Peucker on track points (equirectangular meters).
- *  Keeps the original point objects, so timestamps and elevation survive
- *  for the moving-time stats. Endpoints always survive. */
+ *  Keeps the original point objects, so timestamps and elevation survive.
+ *  Endpoints always survive. Moving time is NOT derived from the result: a
+ *  straight stretch keeps only its two ends, so it is measured on the full
+ *  recording before simplifying (see `timing` on the stored track). */
 function simplifyTrackPoints<T extends { lat: number; lng: number }>(points: T[], toleranceM: number): T[] {
 	if (points.length <= 2) return points;
 	const cosLat = Math.cos((points[0].lat * Math.PI) / 180);
@@ -95,6 +98,33 @@ function simplifyTrackPoints<T extends { lat: number; lng: number }>(points: T[]
 	return out;
 }
 
+/** Moving time and stops of the full recording, kept with the stored track
+ *  because the simplified points can no longer show a rest on a straight
+ *  stretch. Undefined when the recording carries no usable timestamps. */
+function recordedTiming(points: readonly TrackPoint[]): MovingStats | undefined {
+	let timedCount = 0;
+	for (const p of points) if (p.time instanceof Date) timedCount++;
+	return timedCount >= 2 ? movingStats(points) : undefined;
+}
+
+/** The stored timing when it is usable, else an estimate from the stored
+ *  points (tracks imported before the timing was kept with the track). */
+function trackTiming(track: ImportedTrack): MovingStats {
+	const t = track.timing;
+	if (
+		t &&
+		typeof t.movingSec === 'number' &&
+		Number.isFinite(t.movingSec) &&
+		t.movingSec >= 0 &&
+		typeof t.stopCount === 'number' &&
+		Number.isFinite(t.stopCount) &&
+		t.stopCount >= 0
+	) {
+		return t;
+	}
+	return movingStats(track.points);
+}
+
 async function saveImportedTrack(
 	rawXml: string,
 	parsed: ParsedTrack,
@@ -117,6 +147,7 @@ async function saveImportedTrack(
 			.slice(0, 255)
 			.replace(/[\x00-\x1F]/g, ''),
 		points: simplifyTrackPoints(parsed.points, SIMPLIFY_TOLERANCE_M),
+		timing: recordedTiming(parsed.points),
 		importedAt: Date.now(),
 		color: TRACK_COLOR_PALETTE[existingColorCount % TRACK_COLOR_PALETTE.length],
 		visible: true,
@@ -229,20 +260,25 @@ function computeTrackStatsUncached(
 		);
 	}
 
-	// Elapsed and moving time
+	// Elapsed time runs from the first timed point to the last (both survive
+	// simplification). Moving time and stops come from the full recording.
 	let totalElapsedSec = 0;
 	let totalMovingSec = 0;
 	let stopCount = 0;
-	const timedPts = trackPoints.filter((p) => p.time instanceof Date);
-	if (timedPts.length >= 2) {
-		totalElapsedSec = (timedPts[timedPts.length - 1].time!.getTime() - timedPts[0].time!.getTime()) / 1000;
-		for (let i = 1; i < timedPts.length; i++) {
-			const deltaMs = timedPts[i].time!.getTime() - timedPts[i - 1].time!.getTime();
-			// Skip negative deltas (out-of-order timestamps) and pauses >2 min;
-			// the long pauses are the "significant stops" worth surfacing.
-			if (deltaMs > 0 && deltaMs <= 120_000) totalMovingSec += deltaMs / 1000;
-			else if (deltaMs > 120_000) stopCount++;
-		}
+	let firstTimeMs: number | null = null;
+	let lastTimeMs: number | null = null;
+	for (const p of trackPoints) {
+		if (!(p.time instanceof Date)) continue;
+		const ms = p.time.getTime();
+		if (firstTimeMs === null) firstTimeMs = ms;
+		lastTimeMs = ms;
+	}
+	if (firstTimeMs !== null && lastTimeMs !== null && lastTimeMs > firstTimeMs) {
+		totalElapsedSec = (lastTimeMs - firstTimeMs) / 1000;
+		const timing = trackTiming(track);
+		// Never more than the elapsed time, whatever a stored value says.
+		totalMovingSec = Math.min(timing.movingSec, totalElapsedSec);
+		stopCount = timing.stopCount;
 	}
 
 	const avgMovingPaceSecPerKm = totalDistanceM > 0 && totalMovingSec > 0 ? totalMovingSec / (totalDistanceM / 1000) : 0;
