@@ -4,6 +4,7 @@ import type { ImportedTrack, TrackStats } from './store/types';
 import { haversineDistanceM as haversineM } from './haversine';
 import { buildSpatialGrid, type SpatialGrid } from './spatial-grid';
 import { boundsOf, toLeafletBounds } from './geo-bounds';
+import { withoutGpsJumps } from './track-clean';
 import { simplifyTrackPoints } from './track-simplify';
 import { movingStats, type MovingStats } from './track-timing';
 
@@ -79,6 +80,8 @@ async function saveImportedTrack(
 	const existing = await importedTracksStore.getItem<ImportedTrack>(id);
 	if (existing) return existing;
 
+	// GPS jumps go first, so neither the stored line nor the timing carries them.
+	const recorded = withoutGpsJumps(parsed.points).points;
 	const track: ImportedTrack = {
 		id,
 		name: (parsed.name ?? 'Imported Track')
@@ -86,8 +89,8 @@ async function saveImportedTrack(
 			.replace(/<[^>]*>/g, '')
 			.slice(0, 255)
 			.replace(/[\x00-\x1F]/g, ''),
-		points: simplifyTrackPoints(parsed.points),
-		timing: recordedTiming(parsed.points),
+		points: simplifyTrackPoints(recorded),
+		timing: recordedTiming(recorded),
 		importedAt: Date.now(),
 		color: TRACK_COLOR_PALETTE[existingColorCount % TRACK_COLOR_PALETTE.length],
 		visible: true,
