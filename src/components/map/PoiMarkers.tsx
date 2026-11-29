@@ -15,6 +15,7 @@ import { usePathname, useRouter } from '@/i18n/navigation';
 import { wirePopupShareButton } from '@/lib/share-link-copy';
 import { newId, todayIsoDate } from '@/lib/user-waypoints';
 import { config } from '@/lib/config';
+import { showInDocumentTitle } from '@/lib/document-title';
 import { poiTypeToSuggestedWaypointCategory } from '@/lib/waypoint-categories';
 import { fetchWikipediaSummary, truncateExtract } from '@/lib/wikipedia';
 import {
@@ -349,7 +350,12 @@ export function PoiMarkers(): null {
 				// Lazy-fetch Wikipedia summary on first popup open. Cached for
 				// the page lifetime by fetchWikipediaSummary, so re-opening the
 				// same popup is free.
+				// Takes the place's name out of the tab title again; set while its
+				// popup is open.
+				let releaseTitle: (() => void) | null = null;
 				marker.on('popupopen', () => {
+					releaseTitle?.();
+					releaseTitle = showInDocumentTitle(displayName);
 					// Only run the live Wikipedia fetch when we haven't already
 					// baked a summary at enrichment time. Phase 5 covers most
 					// notable POIs, so this path usually no-ops.
@@ -376,6 +382,8 @@ export function PoiMarkers(): null {
 					marker.getElement()?.classList.add('poi-marker-wrapper--selected');
 				});
 				marker.on('popupclose', () => {
+					releaseTitle?.();
+					releaseTitle = null;
 					marker.getElement()?.classList.remove('poi-marker-wrapper--selected');
 				});
 				marker.addTo(map);
