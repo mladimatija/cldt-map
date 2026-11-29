@@ -323,6 +323,8 @@
 		"paceFactor": "Persönliche Tempoanpassung",
 		"paceFactorHint": "Skaliert jede ETA auf dein echtes Tempo. {min} - {max}; 100% behält dein eingestelltes Tempo, höher ist schneller, niedriger ist langsamer",
 		"paceFactorReset": "Tempoanpassung auf Standard zurücksetzen",
+		"paceFactorSuggestion": "Vorschlag aus deinen importierten Tracks ({count}, {distance}): {percent}, mit den aktuellen Einstellungen für Tempo, Steigung und Rucksack.",
+		"paceFactorSuggestionApply": "{percent} übernehmen",
 		"hillshadeEnable": "Schummerung anzeigen",
 		"hillshadeDisable": "Schummerung ausblenden",
 		"hillshadeHint": "Reliefschattierung über jeder Grundkarte",

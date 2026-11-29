@@ -323,6 +323,8 @@
 		"paceFactor": "Osobna prilagodba tempa",
 		"paceFactorHint": "Skalira svaku procjenu vremena prema tvom stvarnom tempu. {min} - {max}; 100% zadržava postavljeni tempo, više je brže, manje je sporije",
 		"paceFactorReset": "Vrati prilagodbu tempa na zadano",
+		"paceFactorSuggestion": "Prijedlog iz tvojih uvezenih ruta ({count}, {distance}): {percent}, uz trenutne postavke tempa, nagiba i ruksaka.",
+		"paceFactorSuggestionApply": "Primijeni {percent}",
 		"hillshadeEnable": "Prikaži sjenčanje reljefa",
 		"hillshadeDisable": "Sakrij sjenčanje reljefa",
 		"hillshadeHint": "Sjenčanje reljefa preko bilo koje podloge",

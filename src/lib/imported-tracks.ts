@@ -61,7 +61,7 @@ function recordedTiming(points: readonly TrackPoint[]): MovingStats | undefined 
 
 /** The stored timing when it is usable, else an estimate from the stored
  *  points (tracks imported before the timing was kept with the track). */
-function trackTiming(track: ImportedTrack): MovingStats {
+export function trackTiming(track: ImportedTrack): MovingStats {
 	const t = track.timing;
 	if (
 		t &&

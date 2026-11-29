@@ -323,6 +323,8 @@
 		"paceFactor": "Regolazione personale del passo",
 		"paceFactorHint": "Adatta ogni stima dei tempi al tuo passo reale. {min} - {max}; 100% mantiene il passo impostato, più alto è più veloce, più basso è più lento",
 		"paceFactorReset": "Reimposta la regolazione del passo al valore predefinito",
+		"paceFactorSuggestion": "Suggerimento dalle tue tracce importate ({count}, {distance}): {percent}, con le impostazioni attuali di passo, pendenza e zaino.",
+		"paceFactorSuggestionApply": "Usa {percent}",
 		"hillshadeEnable": "Mostra ombreggiatura",
 		"hillshadeDisable": "Nascondi ombreggiatura",
 		"hillshadeHint": "Ombreggiatura del rilievo su qualsiasi base",

@@ -323,6 +323,8 @@
 		"paceFactor": "Personal pace adjustment",
 		"paceFactorHint": "Scales every ETA to match your real pace. {min} - {max}; 100% keeps your set pace, higher is faster, lower is slower",
 		"paceFactorReset": "Reset pace adjustment to default",
+		"paceFactorSuggestion": "Suggested from your imported tracks ({count}, {distance}): {percent}, with the current pace, grade and pack settings.",
+		"paceFactorSuggestionApply": "Use {percent}",
 		"hillshadeEnable": "Show hillshade",
 		"hillshadeDisable": "Hide hillshade",
 		"hillshadeHint": "Relief shading over any base map",

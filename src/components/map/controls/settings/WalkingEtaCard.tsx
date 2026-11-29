@@ -1,10 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import { formatPace } from '@/lib/distance-utils';
+import { formatPace, formatShortDistanceM } from '@/lib/distance-utils';
+import { PACE_FACTOR_STEP, suggestPaceFactor } from '@/lib/pace-calibration';
 import { PACE_FACTOR_DEFAULT, PACE_FACTOR_MAX, PACE_FACTOR_MIN } from '@/lib/pack-weight';
 import { useMapStore, type MapStoreState } from '@/lib/store';
+import { Button } from '@/components/ui/Button';
 import { IoRefreshOutline } from 'react-icons/io5';
 import { MapControlSectionCard } from '../MapControlSectionCard';
 import { MapControlIconButton } from '../MapControlIconButton';
@@ -22,6 +24,9 @@ export function WalkingEtaCard(): React.ReactElement {
 		setPaceFactor,
 		gradeAdjustedEta,
 		setGradeAdjustedEta,
+		packBaseWeightKg,
+		packEtaAdjust,
+		importedTracks,
 		sunsetProjection,
 		setSunsetProjection,
 		showUpNext,
@@ -43,6 +48,9 @@ export function WalkingEtaCard(): React.ReactElement {
 			setPaceFactor: s.setPaceFactor,
 			gradeAdjustedEta: s.gradeAdjustedEta,
 			setGradeAdjustedEta: s.setGradeAdjustedEta,
+			packBaseWeightKg: s.packBaseWeightKg,
+			packEtaAdjust: s.packEtaAdjust,
+			importedTracks: s.importedTracks,
 			sunsetProjection: s.sunsetProjection,
 			setSunsetProjection: s.setSunsetProjection,
 			showUpNext: s.showUpNext,
@@ -57,6 +65,19 @@ export function WalkingEtaCard(): React.ReactElement {
 			setUpNextShowPharmacy: s.setUpNextShowPharmacy,
 		})),
 	);
+	// What the imported recordings say the pace adjustment should be, under the
+	// settings as they stand; null with too few recordings to go by.
+	const paceSuggestion = useMemo(
+		() =>
+			suggestPaceFactor(importedTracks, {
+				walkingPaceKmh,
+				gradeAdjusted: gradeAdjustedEta,
+				packBaseWeightKg,
+				packEtaAdjust,
+			}),
+		[importedTracks, walkingPaceKmh, gradeAdjustedEta, packBaseWeightKg, packEtaAdjust],
+	);
+	const suggestedPercent = paceSuggestion ? `${Math.round(paceSuggestion.factor * 100)}%` : '';
 	return (
 		<MapControlSectionCard title={t('sections.walkingEta')}>
 			<div className="flex flex-col gap-1">
@@ -121,7 +142,7 @@ export function WalkingEtaCard(): React.ReactElement {
 					id="pace-factor-slider"
 					max={PACE_FACTOR_MAX}
 					min={PACE_FACTOR_MIN}
-					step={0.05}
+					step={PACE_FACTOR_STEP}
 					type="range"
 					value={paceFactor}
 					onChange={(e) => setPaceFactor(Number(e.target.value))}
@@ -132,6 +153,27 @@ export function WalkingEtaCard(): React.ReactElement {
 						max: `${Math.round(PACE_FACTOR_MAX * 100)}%`,
 					})}
 				</p>
+				{paceSuggestion && (
+					<div className="flex flex-wrap items-center gap-2">
+						<p className="m-0 min-w-0 flex-1 text-xs text-gray-500 dark:text-[var(--text-secondary)]">
+							{t('paceFactorSuggestion', {
+								count: paceSuggestion.trackCount,
+								distance: formatShortDistanceM(paceSuggestion.totalDistanceM, units),
+								percent: suggestedPercent,
+							})}
+						</p>
+						{Math.abs(paceSuggestion.factor - paceFactor) > 0.001 && (
+							<Button
+								className="h-8 w-fit"
+								size="sm"
+								variant="mapControlOutlineSecondary"
+								onClick={() => setPaceFactor(paceSuggestion.factor)}
+							>
+								{t('paceFactorSuggestionApply', { percent: suggestedPercent })}
+							</Button>
+						)}
+					</div>
+				)}
 			</div>
 
 			<SettingsToggleRow

@@ -154,8 +154,9 @@ function packEtaMultiplier(baseKg: number | null, enabled: boolean): number {
 /** Personal pace adjustment: a multiplier on the nominal pace so every ETA can
  *  match the actual hiker (1 = no change, >1 = faster, <1 = slower). It is a
  *  distinct knob from the nominal km/h and orthogonal to the pack penalty
- *  (fitness, not load), so the two compose without double-counting. This is
- *  also the seam a future auto-calibration from a recorded track would fill. */
+ *  (fitness, not load), so the two compose without double-counting. The
+ *  settings card suggests a value from imported recordings (see
+ *  pace-calibration.ts); the user applies it, nothing sets it on its own. */
 export const PACE_FACTOR_DEFAULT = 1;
 export const PACE_FACTOR_MIN = 0.7;
 export const PACE_FACTOR_MAX = 1.4;
