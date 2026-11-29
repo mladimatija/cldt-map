@@ -4,6 +4,7 @@ import type { ImportedTrack, TrackStats } from './store/types';
 import { haversineDistanceM as haversineM } from './haversine';
 import { buildSpatialGrid, type SpatialGrid } from './spatial-grid';
 import { boundsOf, toLeafletBounds } from './geo-bounds';
+import { simplifyTrackPoints } from './track-simplify';
 import { movingStats, type MovingStats } from './track-timing';
 
 const importedTracksStore = localforage.createInstance({
@@ -35,67 +36,6 @@ function isValidImportedTrack(value: unknown): value is ImportedTrack {
 		isFinite(t.importedAt) &&
 		typeof t.color === 'string'
 	);
-}
-
-/** Douglas-Peucker tolerance for imported tracks, meters. GPS recorders emit
- *  a point every 1-5 m; 5 m keeps the visual shape and every stat the app
- *  derives (completion uses a 150 m gate, coverage a 25 m gate) while cutting
- *  a recorded multi-day hike by 80-95% - the difference between a panel that
- *  opens instantly and one that locks the main thread for seconds. */
-const SIMPLIFY_TOLERANCE_M = 5;
-
-/** Iterative Douglas-Peucker on track points (equirectangular meters).
- *  Keeps the original point objects, so timestamps and elevation survive.
- *  Endpoints always survive. Moving time is NOT derived from the result: a
- *  straight stretch keeps only its two ends, so it is measured on the full
- *  recording before simplifying (see `timing` on the stored track). */
-function simplifyTrackPoints<T extends { lat: number; lng: number }>(points: T[], toleranceM: number): T[] {
-	if (points.length <= 2) return points;
-	const cosLat = Math.cos((points[0].lat * Math.PI) / 180);
-	const M_PER_DEG = 111_320;
-	const x = (p: T): number => p.lng * cosLat * M_PER_DEG;
-	const y = (p: T): number => p.lat * M_PER_DEG;
-	const keep = new Uint8Array(points.length);
-	keep[0] = 1;
-	keep[points.length - 1] = 1;
-	const stack: [number, number][] = [[0, points.length - 1]];
-	while (stack.length > 0) {
-		const [lo, hi] = stack.pop() as [number, number];
-		if (hi - lo < 2) continue;
-		const ax = x(points[lo]);
-		const ay = y(points[lo]);
-		const bx = x(points[hi]);
-		const by = y(points[hi]);
-		const dx = bx - ax;
-		const dy = by - ay;
-		const len2 = dx * dx + dy * dy;
-		let maxD2 = -1;
-		let maxIdx = -1;
-		for (let i = lo + 1; i < hi; i++) {
-			const px = x(points[i]) - ax;
-			const py = y(points[i]) - ay;
-			let d2: number;
-			if (len2 === 0) {
-				d2 = px * px + py * py;
-			} else {
-				const t = Math.max(0, Math.min(1, (px * dx + py * dy) / len2));
-				const ex = px - t * dx;
-				const ey = py - t * dy;
-				d2 = ex * ex + ey * ey;
-			}
-			if (d2 > maxD2) {
-				maxD2 = d2;
-				maxIdx = i;
-			}
-		}
-		if (maxD2 > toleranceM * toleranceM) {
-			keep[maxIdx] = 1;
-			stack.push([lo, maxIdx], [maxIdx, hi]);
-		}
-	}
-	const out: T[] = [];
-	for (let i = 0; i < points.length; i++) if (keep[i]) out.push(points[i]);
-	return out;
 }
 
 /** Moving time and stops of the full recording, kept with the stored track
@@ -146,7 +86,7 @@ async function saveImportedTrack(
 			.replace(/<[^>]*>/g, '')
 			.slice(0, 255)
 			.replace(/[\x00-\x1F]/g, ''),
-		points: simplifyTrackPoints(parsed.points, SIMPLIFY_TOLERANCE_M),
+		points: simplifyTrackPoints(parsed.points),
 		timing: recordedTiming(parsed.points),
 		importedAt: Date.now(),
 		color: TRACK_COLOR_PALETTE[existingColorCount % TRACK_COLOR_PALETTE.length],
