@@ -1,5 +1,5 @@
 {
-	"lastUpdated": "2026-11-01",
+	"lastUpdated": "2026-12-01",
 	"totalKm": 2220.8,
 	"sampleStepM": 100,
 	"runs": [
@@ -1909,46 +1909,22 @@
 		},
 		{
 			"fromKm": 265.7,
-			"toKm": 267.9,
+			"toKm": 266.9,
 			"surface": "gravel",
 			"highway": "track",
 			"sac_scale": null,
 			"mtb_scale": null
 		},
 		{
-			"fromKm": 268,
-			"toKm": 272.7,
-			"surface": "ground",
-			"highway": "path",
-			"sac_scale": "mountain_hiking",
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 272.8,
-			"toKm": 274.6,
-			"surface": "ground",
-			"highway": "track",
-			"sac_scale": "mountain_hiking",
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 274.7,
-			"toKm": 279.2,
-			"surface": "ground",
-			"highway": "path",
-			"sac_scale": "mountain_hiking",
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 279.3,
-			"toKm": 279.3,
+			"fromKm": 267,
+			"toKm": 279.4,
 			"surface": null,
-			"highway": "path",
+			"highway": null,
 			"sac_scale": null,
 			"mtb_scale": null
 		},
 		{
-			"fromKm": 279.4,
+			"fromKm": 279.5,
 			"toKm": 280.4,
 			"surface": "ground",
 			"highway": "path",
@@ -5077,25 +5053,33 @@
 		},
 		{
 			"fromKm": 692.4,
-			"toKm": 695.4,
+			"toKm": 695.1,
 			"surface": null,
 			"highway": null,
 			"sac_scale": null,
 			"mtb_scale": null
 		},
 		{
+			"fromKm": 695.2,
+			"toKm": 695.4,
+			"surface": "ground",
+			"highway": "path",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
 			"fromKm": 695.5,
-			"toKm": 695.7,
+			"toKm": 695.6,
 			"surface": null,
 			"highway": "path",
 			"sac_scale": null,
 			"mtb_scale": null
 		},
 		{
-			"fromKm": 695.8,
+			"fromKm": 695.7,
 			"toKm": 696.4,
-			"surface": null,
-			"highway": null,
+			"surface": "ground",
+			"highway": "path",
 			"sac_scale": null,
 			"mtb_scale": null
 		},
@@ -5853,54 +5837,38 @@
 		},
 		{
 			"fromKm": 770.9,
-			"toKm": 771.2,
+			"toKm": 771.4,
 			"surface": null,
 			"highway": "residential",
 			"sac_scale": null,
 			"mtb_scale": null
 		},
 		{
-			"fromKm": 771.3,
-			"toKm": 771.3,
-			"surface": null,
-			"highway": null,
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 771.4,
-			"toKm": 772.1,
+			"fromKm": 771.5,
+			"toKm": 773.4,
 			"surface": null,
 			"highway": "track",
 			"sac_scale": null,
 			"mtb_scale": null
 		},
 		{
-			"fromKm": 772.2,
-			"toKm": 773.4,
-			"surface": null,
-			"highway": null,
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
 			"fromKm": 773.5,
-			"toKm": 773.5,
+			"toKm": 773.6,
 			"surface": null,
 			"highway": "residential",
 			"sac_scale": null,
 			"mtb_scale": null
 		},
 		{
-			"fromKm": 773.6,
-			"toKm": 773.9,
+			"fromKm": 773.7,
+			"toKm": 773.8,
 			"surface": null,
 			"highway": null,
 			"sac_scale": null,
 			"mtb_scale": null
 		},
 		{
-			"fromKm": 774,
+			"fromKm": 773.9,
 			"toKm": 774.4,
 			"surface": null,
 			"highway": "track",
@@ -10253,8 +10221,16 @@
 		},
 		{
 			"fromKm": 1167.4,
-			"toKm": 1168.9,
+			"toKm": 1167.4,
 			"surface": null,
+			"highway": "unclassified",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1167.5,
+			"toKm": 1168.9,
+			"surface": "asphalt",
 			"highway": "unclassified",
 			"sac_scale": null,
 			"mtb_scale": null
@@ -13021,14 +12997,86 @@
 		},
 		{
 			"fromKm": 1387.3,
-			"toKm": 1400.8,
+			"toKm": 1387.3,
 			"surface": null,
-			"highway": null,
+			"highway": "service",
 			"sac_scale": null,
 			"mtb_scale": null
 		},
 		{
-			"fromKm": 1400.9,
+			"fromKm": 1387.4,
+			"toKm": 1387.4,
+			"surface": "asphalt",
+			"highway": "primary",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1387.5,
+			"toKm": 1387.5,
+			"surface": null,
+			"highway": "residential",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1387.6,
+			"toKm": 1390.1,
+			"surface": "unpaved",
+			"highway": "path",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1390.2,
+			"toKm": 1393.4,
+			"surface": null,
+			"highway": "path",
+			"sac_scale": "mountain_hiking",
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1393.5,
+			"toKm": 1394,
+			"surface": "unpaved",
+			"highway": "path",
+			"sac_scale": "demanding_mountain_hiking",
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1394.1,
+			"toKm": 1395.4,
+			"surface": null,
+			"highway": "path",
+			"sac_scale": "demanding_mountain_hiking",
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1395.5,
+			"toKm": 1396.8,
+			"surface": null,
+			"highway": "path",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1396.9,
+			"toKm": 1397.3,
+			"surface": null,
+			"highway": "track",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1397.4,
+			"toKm": 1400.2,
+			"surface": "ground",
+			"highway": "path",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1400.3,
 			"toKm": 1401,
 			"surface": null,
 			"highway": "path",
@@ -13861,14 +13909,214 @@
 		},
 		{
 			"fromKm": 1446.1,
-			"toKm": 1461.1,
+			"toKm": 1449.5,
+			"surface": "gravel",
+			"highway": "track",
+			"sac_scale": null,
+			"mtb_scale": "0"
+		},
+		{
+			"fromKm": 1449.6,
+			"toKm": 1449.9,
+			"surface": null,
+			"highway": "track",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1450,
+			"toKm": 1450,
+			"surface": "gravel",
+			"highway": "track",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1450.1,
+			"toKm": 1450.3,
+			"surface": null,
+			"highway": "track",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1450.4,
+			"toKm": 1451.3,
+			"surface": "gravel",
+			"highway": "track",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1451.4,
+			"toKm": 1451.8,
+			"surface": "asphalt",
+			"highway": "unclassified",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1451.9,
+			"toKm": 1452.3,
+			"surface": "asphalt",
+			"highway": "primary",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1452.4,
+			"toKm": 1452.4,
+			"surface": "asphalt",
+			"highway": "motorway",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1452.5,
+			"toKm": 1452.8,
+			"surface": null,
+			"highway": "proposed",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1452.9,
+			"toKm": 1452.9,
+			"surface": null,
+			"highway": "path",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1453,
+			"toKm": 1453.1,
+			"surface": "asphalt",
+			"highway": "primary",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1453.2,
+			"toKm": 1453.8,
+			"surface": null,
+			"highway": "path",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1453.9,
+			"toKm": 1454,
+			"surface": "fine_gravel",
+			"highway": "service",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1454.1,
+			"toKm": 1454.6,
+			"surface": null,
+			"highway": "path",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1454.7,
+			"toKm": 1454.8,
+			"surface": null,
+			"highway": "track",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1454.9,
+			"toKm": 1455.8,
 			"surface": null,
 			"highway": null,
 			"sac_scale": null,
 			"mtb_scale": null
 		},
 		{
-			"fromKm": 1461.2,
+			"fromKm": 1455.9,
+			"toKm": 1456,
+			"surface": null,
+			"highway": "path",
+			"sac_scale": "hiking",
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1456.1,
+			"toKm": 1456.1,
+			"surface": "asphalt",
+			"highway": "primary",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1456.2,
+			"toKm": 1456.2,
+			"surface": null,
+			"highway": "track",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1456.3,
+			"toKm": 1456.4,
+			"surface": "asphalt",
+			"highway": "primary",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1456.5,
+			"toKm": 1456.6,
+			"surface": null,
+			"highway": null,
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1456.7,
+			"toKm": 1456.9,
+			"surface": "asphalt",
+			"highway": "secondary",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1457,
+			"toKm": 1457.1,
+			"surface": null,
+			"highway": "service",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1457.2,
+			"toKm": 1458.1,
+			"surface": null,
+			"highway": "track",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1458.2,
+			"toKm": 1459.6,
+			"surface": null,
+			"highway": "path",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1459.7,
+			"toKm": 1461,
+			"surface": null,
+			"highway": "track",
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1461.1,
 			"toKm": 1464.9,
 			"surface": "asphalt",
 			"highway": "unclassified",
@@ -13885,9 +14133,17 @@
 		},
 		{
 			"fromKm": 1465.2,
-			"toKm": 1467.1,
+			"toKm": 1466.9,
 			"surface": null,
 			"highway": null,
+			"sac_scale": null,
+			"mtb_scale": null
+		},
+		{
+			"fromKm": 1467,
+			"toKm": 1467.1,
+			"surface": null,
+			"highway": "path",
 			"sac_scale": null,
 			"mtb_scale": null
 		},
@@ -13989,166 +14245,22 @@
 		},
 		{
 			"fromKm": 1475.6,
-			"toKm": 1477.6,
+			"toKm": 1477,
 			"surface": null,
 			"highway": "track",
 			"sac_scale": null,
 			"mtb_scale": null
 		},
 		{
-			"fromKm": 1477.7,
-			"toKm": 1478.2,
-			"surface": null,
-			"highway": "path",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1478.3,
-			"toKm": 1478.4,
-			"surface": null,
-			"highway": "residential",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1478.5,
-			"toKm": 1478.7,
-			"surface": null,
-			"highway": "path",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1478.8,
-			"toKm": 1478.8,
-			"surface": "asphalt",
-			"highway": "residential",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1478.9,
-			"toKm": 1479.5,
-			"surface": "asphalt",
-			"highway": "secondary",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1479.6,
-			"toKm": 1479.6,
-			"surface": null,
-			"highway": "secondary",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1479.7,
-			"toKm": 1479.9,
-			"surface": null,
-			"highway": "track",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1480,
-			"toKm": 1480,
+			"fromKm": 1477.1,
+			"toKm": 1493.5,
 			"surface": null,
 			"highway": null,
 			"sac_scale": null,
 			"mtb_scale": null
 		},
 		{
-			"fromKm": 1480.1,
-			"toKm": 1481.3,
-			"surface": null,
-			"highway": "path",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1481.4,
-			"toKm": 1481.6,
-			"surface": null,
-			"highway": "track",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1481.7,
-			"toKm": 1482.2,
-			"surface": "unpaved",
-			"highway": "unclassified",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1482.3,
-			"toKm": 1482.7,
-			"surface": null,
-			"highway": "track",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1482.8,
-			"toKm": 1484,
-			"surface": "unpaved",
-			"highway": "track",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1484.1,
-			"toKm": 1484.3,
-			"surface": "unpaved",
-			"highway": "path",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1484.4,
-			"toKm": 1484.6,
-			"surface": "gravel",
-			"highway": "track",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1484.7,
-			"toKm": 1485.7,
-			"surface": "unpaved",
-			"highway": "track",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1485.8,
-			"toKm": 1488,
-			"surface": "unpaved",
-			"highway": "path",
-			"sac_scale": "mountain_hiking",
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1488.1,
-			"toKm": 1489.2,
-			"surface": null,
-			"highway": "path",
-			"sac_scale": "mountain_hiking",
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1489.3,
-			"toKm": 1491.2,
-			"surface": null,
-			"highway": "path",
-			"sac_scale": "demanding_mountain_hiking",
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1491.3,
+			"fromKm": 1493.6,
 			"toKm": 1493.9,
 			"surface": null,
 			"highway": "track",
@@ -14957,86 +15069,22 @@
 		},
 		{
 			"fromKm": 1645,
-			"toKm": 1648.8,
+			"toKm": 1645.7,
 			"surface": "ground",
 			"highway": "path",
 			"sac_scale": "mountain_hiking",
 			"mtb_scale": null
 		},
 		{
-			"fromKm": 1648.9,
-			"toKm": 1654.3,
+			"fromKm": 1645.8,
+			"toKm": 1660.6,
 			"surface": null,
-			"highway": "path",
-			"sac_scale": "mountain_hiking",
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1654.4,
-			"toKm": 1654.4,
-			"surface": null,
-			"highway": "path",
-			"sac_scale": "demanding_mountain_hiking",
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1654.5,
-			"toKm": 1656.8,
-			"surface": null,
-			"highway": "path",
-			"sac_scale": "mountain_hiking",
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1656.9,
-			"toKm": 1657.1,
-			"surface": null,
-			"highway": "track",
-			"sac_scale": "mountain_hiking",
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1657.2,
-			"toKm": 1657.4,
-			"surface": null,
-			"highway": "path",
-			"sac_scale": "mountain_hiking",
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1657.5,
-			"toKm": 1658.1,
-			"surface": null,
-			"highway": "track",
+			"highway": null,
 			"sac_scale": null,
 			"mtb_scale": null
 		},
 		{
-			"fromKm": 1658.2,
-			"toKm": 1659.1,
-			"surface": null,
-			"highway": "path",
-			"sac_scale": "mountain_hiking",
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1659.2,
-			"toKm": 1659.4,
-			"surface": null,
-			"highway": "track",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1659.5,
-			"toKm": 1659.8,
-			"surface": "gravel",
-			"highway": "track",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1659.9,
+			"fromKm": 1660.7,
 			"toKm": 1661.2,
 			"surface": null,
 			"highway": "track",
@@ -15157,73 +15205,17 @@
 		},
 		{
 			"fromKm": 1693.4,
-			"toKm": 1695.7,
+			"toKm": 1695.4,
 			"surface": null,
 			"highway": "path",
 			"sac_scale": null,
 			"mtb_scale": null
 		},
 		{
-			"fromKm": 1695.8,
-			"toKm": 1695.8,
-			"surface": "grass",
-			"highway": "track",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1695.9,
-			"toKm": 1700.7,
-			"surface": "unpaved",
-			"highway": "track",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1700.8,
-			"toKm": 1701.8,
-			"surface": null,
-			"highway": "path",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1701.9,
-			"toKm": 1702.2,
-			"surface": null,
-			"highway": "path",
-			"sac_scale": "hiking",
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1702.3,
-			"toKm": 1702.5,
-			"surface": null,
-			"highway": "path",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1702.6,
-			"toKm": 1702.6,
-			"surface": "ground",
-			"highway": "path",
-			"sac_scale": "hiking",
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1702.7,
-			"toKm": 1708.6,
-			"surface": null,
-			"highway": "path",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1708.7,
+			"fromKm": 1695.5,
 			"toKm": 1708.8,
 			"surface": null,
-			"highway": "track",
+			"highway": null,
 			"sac_scale": null,
 			"mtb_scale": null
 		},
@@ -15541,142 +15533,14 @@
 		},
 		{
 			"fromKm": 1760.6,
-			"toKm": 1761.7,
+			"toKm": 1761.3,
 			"surface": null,
 			"highway": "track",
 			"sac_scale": null,
 			"mtb_scale": null
 		},
 		{
-			"fromKm": 1761.8,
-			"toKm": 1762.1,
-			"surface": null,
-			"highway": null,
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1762.2,
-			"toKm": 1762.3,
-			"surface": null,
-			"highway": "track",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1762.4,
-			"toKm": 1766.1,
-			"surface": null,
-			"highway": null,
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1766.2,
-			"toKm": 1767,
-			"surface": null,
-			"highway": "path",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1767.1,
-			"toKm": 1767.1,
-			"surface": null,
-			"highway": "track",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1767.2,
-			"toKm": 1773.6,
-			"surface": null,
-			"highway": null,
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1773.7,
-			"toKm": 1775.2,
-			"surface": null,
-			"highway": "unclassified",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1775.3,
-			"toKm": 1775.4,
-			"surface": null,
-			"highway": "track",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1775.5,
-			"toKm": 1775.5,
-			"surface": null,
-			"highway": null,
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1775.6,
-			"toKm": 1776.9,
-			"surface": "asphalt",
-			"highway": "primary",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1777,
-			"toKm": 1777,
-			"surface": null,
-			"highway": "residential",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1777.1,
-			"toKm": 1777.6,
-			"surface": "asphalt",
-			"highway": "primary",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1777.7,
-			"toKm": 1777.7,
-			"surface": null,
-			"highway": null,
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1777.8,
-			"toKm": 1777.8,
-			"surface": null,
-			"highway": "unclassified",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1777.9,
-			"toKm": 1778.4,
-			"surface": null,
-			"highway": null,
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1778.5,
-			"toKm": 1779.2,
-			"surface": "asphalt",
-			"highway": "primary",
-			"sac_scale": null,
-			"mtb_scale": null
-		},
-		{
-			"fromKm": 1779.3,
+			"fromKm": 1761.4,
 			"toKm": 1779.3,
 			"surface": null,
 			"highway": null,
@@ -17206,7 +17070,7 @@
 		{
 			"fromKm": 2006.5,
 			"toKm": 2006.7,
-			"surface": "concrete",
+			"surface": "paving_stones",
 			"highway": "service",
 			"sac_scale": null,
 			"mtb_scale": null
