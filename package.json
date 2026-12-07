@@ -30,7 +30,7 @@
 		"clean-install": "rm -rf node_modules .next package-lock.json && npm install"
 	},
 	"dependencies": {
-		"@anthropic-ai/sdk": "^1.14.0",
+		"@anthropic-ai/sdk": "^1.15.0",
 		"@garmin/fitsdk": "^21.222.0",
 		"@netlify/blobs": "^11.1.12",
 		"class-variance-authority": "^0.7.1",
