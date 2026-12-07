@@ -1,33 +1,33 @@
 {
-	"lastUpdated": "2026-12-04",
+	"lastUpdated": "2026-12-07",
 	"source": "CLDT Seasonal Trail Status",
 	"sourceUrl": "https://cldt.hr",
 	"entries": [
 		{
-			"id": "sjeverni-velebit-babic-sica-entrance-2026",
+			"id": "papuk-trails-114-183-logging-2026",
 			"severity": "closed_recommended",
-			"distanceStartKm": 1575.5,
-			"distanceEndKm": 1582,
-			"validFrom": "2026-12-04",
-			"validUntil": "2026-12-18",
-			"note_en": "Park entrance Babić Siča: closed.",
-			"note_hr": "Ulaz Babić Siča: zatvoreno.",
-			"source": "NP Sjeverni Velebit - Važne obavijesti",
-			"sourceUrl": "https://np-sjeverni-velebit.hr/www/hr/va%C5%BEne-obavijesti",
-			"lastUpdated": "2026-12-04"
+			"distanceStartKm": 279,
+			"distanceEndKm": 290,
+			"validFrom": "2026-10-29",
+			"validUntil": "2026-12-31",
+			"note_en": "Logging and timber hauling on Papuk trails 114 and 183: walking, hiking and strolling are not recommended until New Year.",
+			"note_hr": "Na putovima br. 114 i 183 na Papuku ne preporučuje se hodanje, planinarenje ni šetanje do Nove godine.",
+			"source": "HPS - Planinarski putovi (vijesti)",
+			"sourceUrl": "https://www.hps.hr/novosti/planinarski-putovi/",
+			"lastUpdated": "2026-12-07"
 		},
 		{
-			"id": "sjeverni-velebit-alan-entrance-2026",
-			"severity": "closed_recommended",
-			"distanceStartKm": 1597,
-			"distanceEndKm": 1603,
-			"validFrom": "2026-12-04",
-			"validUntil": "2026-12-18",
-			"note_en": "Park entrance Alan: closed.",
-			"note_hr": "Ulaz Alan: zatvoreno.",
-			"source": "NP Sjeverni Velebit - Važne obavijesti",
-			"sourceUrl": "https://np-sjeverni-velebit.hr/www/hr/va%C5%BEne-obavijesti",
-			"lastUpdated": "2026-12-04"
+			"id": "medvednica-bikcevic-trail-18-fallen-tree-2026",
+			"severity": "caution",
+			"distanceStartKm": 788,
+			"distanceEndKm": 796,
+			"validFrom": "2026-10-05",
+			"validUntil": "2026-12-21",
+			"note_en": "Obstacle on Bikčevićeva staza (trail 18): a fallen tree across a narrow, steep part of the path. Passage is difficult and slippery; hikers are asked to walk slowly and carefully at this spot.",
+			"note_hr": "Prepreka - srušeno stablo preko uskog dijela puta uz strminu. Prolaz je otežan i klizav, pa planinare molimo da na tom mjestu hodaju polako i oprezno.",
+			"source": "HPS - Planinarski putovi (vijesti)",
+			"sourceUrl": "https://www.hps.hr/novosti/planinarski-putovi/",
+			"lastUpdated": "2026-12-07"
 		}
 	]
 }
