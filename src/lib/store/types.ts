@@ -17,6 +17,7 @@ import type { PoiImage, PoisFile } from '../pois';
 import { RulerRange } from '@/lib/distance-utils';
 import type { UiTextScale } from '../ui-text-scale';
 import type { MapAppearance } from '../map-appearance';
+import type { ShareFocusTarget } from '../share-url-constants';
 
 export type { TrailDirection, UnitSystem };
 export type { TrackPoint } from '../gpx-parser';
@@ -693,6 +694,12 @@ export interface MapStoreState {
 	/** Forward corridor length (km) for "along next N km" POI browsing; persisted. */
 	aheadHorizonKm: number;
 	setAheadHorizonKm: (km: number) => void;
+	/** Session-only: a stage planner range from a link (travel km), applied once when the planner opens. */
+	pendingStagePlannerRange: { startKm: number; endKm: number } | null;
+	setPendingStagePlannerRange: (range: { startKm: number; endKm: number } | null) => void;
+	/** Session-only: a Settings toggle a link points at (`focus=`); highlighted while it is off. */
+	settingsHighlight: ShareFocusTarget | null;
+	setSettingsHighlight: (target: ShareFocusTarget | null) => void;
 	/** One-shot sort request consumed when the POI list panel opens. */
 	pendingPoiListSort: 'ahead' | null;
 	/** Open the POI list in "along next N km" sort mode. */

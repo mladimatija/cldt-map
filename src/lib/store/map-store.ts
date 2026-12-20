@@ -2,7 +2,11 @@ import type * as GeoJSON from 'geojson';
 import { create, type StateCreator, type StoreApi, type UseBoundStore } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { createDebouncedJsonStorage, flushPersistedStores } from './debounced-storage';
-import { DEFAULT_SHARE_TRIP_STATE_PARTS, SHARED_WAYPOINT_DEDUPE_M } from '../share-url-constants';
+import {
+	DEFAULT_SHARE_TRIP_STATE_PARTS,
+	SHARED_WAYPOINT_DEDUPE_M,
+	type ShareFocusTarget,
+} from '../share-url-constants';
 import { isAheadHorizonKm } from '../poi-ahead-corridor';
 import { isUiTextScale, type UiTextScale } from '../ui-text-scale';
 import {
@@ -1704,6 +1708,14 @@ export function createMapStoreState(getMainStore: () => StoreState): StateCreato
 				const normalized = typeof km === 'number' ? km : Number(km);
 				if (!isAheadHorizonKm(normalized)) return;
 				set({ aheadHorizonKm: normalized });
+			},
+			pendingStagePlannerRange: null,
+			setPendingStagePlannerRange: (range: { startKm: number; endKm: number } | null): void => {
+				set({ pendingStagePlannerRange: range });
+			},
+			settingsHighlight: null,
+			setSettingsHighlight: (target: ShareFocusTarget | null): void => {
+				set({ settingsHighlight: target });
 			},
 			pendingPoiListSort: null,
 			requestPoiListAhead: (): void => {

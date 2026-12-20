@@ -164,10 +164,20 @@ export function useStagePlannerData() {
 		[aheadHorizonKm, units, distancePrecision],
 	);
 
-	const [startKm, setStartKm] = useState(0);
-	const [endKm, setEndKm] = useState(() =>
-		trailMetadata?.totalDistance ? Math.round(trailMetadata.totalDistance) : 0,
-	);
+	// A range from a link (`plan=` on map.cldt.hr) is set before the planner opens:
+	// it fills in the range once, then it is forgotten.
+	const [startKm, setStartKm] = useState(() => {
+		const pending = useMapStore.getState().pendingStagePlannerRange;
+		return pending ? Math.round(pending.startKm * 10) / 10 : 0;
+	});
+	const [endKm, setEndKm] = useState(() => {
+		const pending = useMapStore.getState().pendingStagePlannerRange;
+		if (pending) return Math.round(pending.endKm * 10) / 10;
+		return trailMetadata?.totalDistance ? Math.round(trailMetadata.totalDistance) : 0;
+	});
+	useEffect(() => {
+		if (useMapStore.getState().pendingStagePlannerRange) useMapStore.getState().setPendingStagePlannerRange(null);
+	}, []);
 	const [mode, setMode] = useState<'kmPerDay' | 'stages'>('kmPerDay');
 	const [kmPerDayKm, setKmPerDayKm] = useState(25);
 	const [stageCount, setStageCount] = useState(5);

@@ -1049,6 +1049,7 @@
 	"seasonalStatus": {
 		"layerToggle": "Seasonal trail status",
 		"layerTooltip": "Show or hide seasonal trail conditions (closures, snow, bura wind) along the route",
+		"layerEnableHint": "Turn this on to see trail status notices on the map.",
 		"severity": {
 			"open": "Open",
 			"caution": "Caution",

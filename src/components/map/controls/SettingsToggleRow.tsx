@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import SmartTooltip from '@/components/ui/SmartTooltip';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { IoHelpCircleOutline } from 'react-icons/io5';
@@ -15,6 +15,8 @@ interface SettingsToggleRowProps {
 	hint?: string;
 	disabled?: boolean;
 	className?: string;
+	/** Draws attention to this toggle (a link pointed here and it is still off); scrolls it into view. */
+	highlighted?: boolean;
 }
 
 export function SettingsToggleRow({
@@ -26,15 +28,26 @@ export function SettingsToggleRow({
 	hint,
 	disabled = false,
 	className,
+	highlighted = false,
 }: SettingsToggleRowProps): React.ReactElement {
+	const ref = useRef<HTMLLabelElement>(null);
+	useEffect(() => {
+		if (!highlighted) return;
+		const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		ref.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+	}, [highlighted]);
 	return (
 		<label
 			className={cn(
 				'flex cursor-pointer gap-2',
 				hint ? 'items-start' : 'items-center',
 				disabled && 'pointer-events-none cursor-not-allowed opacity-50',
+				highlighted &&
+					'-mx-1.5 rounded-md bg-amber-50 px-1.5 py-1 ring-2 ring-amber-500 dark:bg-amber-500/15 dark:ring-amber-400',
 				className,
 			)}
+			data-highlighted={highlighted || undefined}
+			ref={ref}
 		>
 			<Checkbox checked={checked} disabled={disabled} onCheckedChange={onCheckedChange} />
 			{icon ? <span className={cn('shrink-0 text-gray-600 dark:text-white', hint && 'mt-0.5')}>{icon}</span> : null}

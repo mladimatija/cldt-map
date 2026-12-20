@@ -30,6 +30,11 @@ export function SettingsPanel({ containerRef, isExpanded, onToggle }: SettingsPa
 	const popoverRef = usePopoverFocusTrap(isExpanded);
 	const settingsScrollTarget = useMapStore((state: MapStoreState) => state.settingsScrollTarget);
 
+	// A link's highlight lasts while Settings is open.
+	useEffect(() => {
+		if (!isExpanded && useMapStore.getState().settingsHighlight) useMapStore.getState().setSettingsHighlight(null);
+	}, [isExpanded]);
+
 	// A deep link to a section opens it and scrolls it into view.
 	useEffect(() => {
 		if (!isExpanded || !settingsScrollTarget) return;
