@@ -50,6 +50,12 @@ export const KNOWN_POI_TYPES: readonly KnownPoiType[] = [
 	'crag',
 ] as const;
 
+/** The type a POI id was built from (enrich-pois slugs `${type}-${name}-${osmId}`,
+ *  e.g. `peak-dinara-26862787` -> `peak`), or null for an id of no known type. */
+export function poiTypeFromId(id: string): KnownPoiType | null {
+	return KNOWN_POI_TYPES.find((t) => id.startsWith(`${t}-`)) ?? null;
+}
+
 /** Default POI type set for new users. */
 export const DEFAULT_POI_TYPES: readonly KnownPoiType[] = ['town', 'hut', 'shelter', 'food', 'water'];
 
