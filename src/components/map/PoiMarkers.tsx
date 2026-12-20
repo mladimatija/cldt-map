@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useMapStore, useStore, type MapStoreState, type StoreState } from '@/lib/store';
 import { getActiveStarredPoiIds } from '@/lib/store/types';
 import { isKnownType, poiDisplayName, poiMatchesTagFilter, poiPassesReachabilityFilter, type Poi } from '@/lib/pois';
+import { poiTypeFromId } from '@/lib/poi-types';
 import { buildPoiShareUrl, clearShareUrlParams, getInitialShareUrlParams } from '@/lib/share-url';
 import { isSafeUrl } from '@/lib/url-safety';
 import { openCoordinatesInMaps } from '@/lib/external-maps';
@@ -481,6 +482,18 @@ export function PoiMarkers(): null {
 		const params = getInitialShareUrlParams();
 		const targetId = params?.poi;
 		if (!targetId) return;
+		// Only the enabled types are loaded, and some (peaks, viewpoints) are off by
+		// default: turn the link's type on so its file loads, and look again once
+		// POIs of that type are in.
+		const targetType = poiTypeFromId(targetId);
+		if (!poiById.has(targetId) && targetType) {
+			const store = useMapStore.getState();
+			if (!store.enabledPoiTypes.has(targetType)) {
+				store.togglePoiType(targetType);
+				return;
+			}
+			if (!poisFile.pois.some((p) => p.type === targetType)) return;
+		}
 		// Mark applied unconditionally so a missing id is also a one-shot - we
 		// don't want the effect to keep re-evaluating on zoom-triggered renders.
 		deepLinkAppliedRef.current = true;

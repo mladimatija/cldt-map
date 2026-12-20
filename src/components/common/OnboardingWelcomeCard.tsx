@@ -50,10 +50,10 @@ export default function OnboardingWelcomeCard(): React.ReactElement | null {
 	const isClient = useIsClient();
 
 	if (!isClient || onboardingSeen || demoModeActive) return null;
-	// A deep link that opens a panel or a setting (from cldt.hr) goes straight there; the
-	// welcome waits for the next visit (it is not marked as seen).
+	// A deep link that opens a place, a panel or a setting (shared, or from cldt.hr) goes
+	// straight there; the welcome waits for the next visit (it is not marked as seen).
 	const deepLink = getInitialShareUrlParams();
-	if (deepLink?.panel || deepLink?.plan || deepLink?.focus) return null;
+	if (deepLink?.poi || deepLink?.panel || deepLink?.plan || deepLink?.focus) return null;
 
 	const openAndDismiss = (panel: string): void => {
 		setOpenPanel(panel);
