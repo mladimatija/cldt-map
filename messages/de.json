@@ -1049,6 +1049,7 @@
 	"seasonalStatus": {
 		"layerToggle": "Saisonaler Wegzustand",
 		"layerTooltip": "Saisonale Wegbedingungen (Sperrungen, Schnee, Bura-Wind) entlang der Route ein- oder ausblenden",
+		"layerEnableHint": "Einschalten, um Hinweise zum Zustand des Weges auf der Karte zu sehen.",
 		"severity": {
 			"open": "Geöffnet",
 			"caution": "Vorsicht",

@@ -14,7 +14,14 @@ import {
 } from '@/components/map/base-map-options';
 import type { BaseMapProvider } from '@/lib/services/base-map-provider';
 import { siteMetadata } from '@/lib/metadata';
-import { SHARE_QUERY_PARAM_KEYS, SHARE_TRIP_PARAM_KEY } from '@/lib/share-url-constants';
+import {
+	SHARE_FOCUS_TARGETS,
+	SHARE_PANEL_IDS,
+	SHARE_QUERY_PARAM_KEYS,
+	SHARE_TRIP_PARAM_KEY,
+	type ShareFocusTarget,
+	type SharePanelId,
+} from '@/lib/share-url-constants';
 import {
 	appendShareTripStateToUrl,
 	parseShareTripStateParam,
@@ -51,6 +58,12 @@ export type ShareUrlParams = ShareMapStyleParams & {
 	poi?: string;
 	wp?: string;
 	tripState?: ShareTripStatePayload;
+	/** Panel to open on load (`panel=stagePlanner`, `emergency`, `settings`, …). */
+	panel?: SharePanelId;
+	/** Stage planner range as travel km under `dir` (`plan=0,585.7`): opens the planner with it filled in. */
+	plan?: { fromKm: number; toKm: number };
+	/** Setting to point at (`focus=seasonalStatus`): opens Settings there, highlighted while it is off. */
+	focus?: ShareFocusTarget;
 };
 
 /** True when map/POI handlers still need to read positional or deep-link params from the URL. */
@@ -60,6 +73,8 @@ export function shareParamsNeedMapFollowUp(params: ShareUrlParams): boolean {
 	if (params.progress !== undefined) return true;
 	if (params.lat !== undefined && params.lng !== undefined) return true;
 	if (params.rulerRange) return true;
+	// The planner range is travel km; converting it needs the loaded trail.
+	if (params.plan) return true;
 	return false;
 }
 
@@ -345,6 +360,22 @@ function parseShareUrlParams(): ShareUrlParams | null {
 	const poi = params.get('poi');
 	const wp = params.get('wp');
 	const tripState = parseShareTripStateParam(params.get(SHARE_TRIP_PARAM_KEY));
+	const panel = params.get('panel');
+	const planParam = params.get('plan');
+	const focus = params.get('focus');
+
+	// Stage planner range: two travel km, start first (an end before the start is swapped).
+	let plan: { fromKm: number; toKm: number } | undefined;
+	if (planParam) {
+		const parts = planParam.split(',');
+		if (parts.length === 2) {
+			const a = parseShareNumber(parts[0], 0, SHARE_MAX_TRAIL_KM);
+			const b = parseShareNumber(parts[1], 0, SHARE_MAX_TRAIL_KM);
+			if (a !== undefined && b !== undefined && a !== b) {
+				plan = { fromKm: Math.min(a, b), toKm: Math.max(a, b) };
+			}
+		}
+	}
 
 	// Ruler ends are metres from the trail start.
 	let rulerRange: RulerRange | undefined;
@@ -389,6 +420,9 @@ function parseShareUrlParams(): ShareUrlParams | null {
 		...(poi && POI_ID_RE.test(poi) && { poi }),
 		...(wp && POI_ID_RE.test(wp) && { wp }),
 		...(tripState && { tripState }),
+		...(panel && (SHARE_PANEL_IDS as readonly string[]).includes(panel) && { panel: panel as SharePanelId }),
+		...(plan && { plan }),
+		...(focus && (SHARE_FOCUS_TARGETS as readonly string[]).includes(focus) && { focus: focus as ShareFocusTarget }),
 	};
 }
 

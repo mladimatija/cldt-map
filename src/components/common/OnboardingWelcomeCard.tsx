@@ -16,6 +16,7 @@ import { MapControlModalShell } from '@/components/map/controls/MapControlModalS
 import { MAP_CONTROL_LINK_BUTTON } from '@/components/map/controls/map-controls-constants';
 import { useMapStore, type MapStoreState } from '@/lib/store';
 import { cn } from '@/lib/cn';
+import { getInitialShareUrlParams } from '@/lib/share-url';
 
 /** Launchers into the highest-value panels (panel ids match `setOpenPanel`). */
 const LAUNCHERS = [
@@ -49,6 +50,10 @@ export default function OnboardingWelcomeCard(): React.ReactElement | null {
 	const isClient = useIsClient();
 
 	if (!isClient || onboardingSeen || demoModeActive) return null;
+	// A deep link that opens a panel or a setting (from cldt.hr) goes straight there; the
+	// welcome waits for the next visit (it is not marked as seen).
+	const deepLink = getInitialShareUrlParams();
+	if (deepLink?.panel || deepLink?.plan || deepLink?.focus) return null;
 
 	const openAndDismiss = (panel: string): void => {
 		setOpenPanel(panel);

@@ -33,6 +33,8 @@ export function MapOverlaysCard(): React.ReactElement {
 		setSeasonalStatusLayerEnabled,
 		waymarkedTrailsOverlay,
 		setWaymarkedTrailsOverlay,
+		settingsHighlight,
+		setSettingsHighlight,
 	} = useMapStore(
 		useShallow((s: MapStoreState) => ({
 			settingsPanelOverlaysOpen: s.settingsPanelOverlaysOpen,
@@ -50,6 +52,8 @@ export function MapOverlaysCard(): React.ReactElement {
 			setSeasonalStatusLayerEnabled: s.setSeasonalStatusLayerEnabled,
 			waymarkedTrailsOverlay: s.waymarkedTrailsOverlay,
 			setWaymarkedTrailsOverlay: s.setWaymarkedTrailsOverlay,
+			settingsHighlight: s.settingsHighlight,
+			setSettingsHighlight: s.setSettingsHighlight,
 		})),
 	);
 	const [nowMs] = useState(() => Date.now());
@@ -99,10 +103,19 @@ export function MapOverlaysCard(): React.ReactElement {
 			{seasonalStatusFile && (
 				<SettingsToggleRow
 					checked={seasonalStatusLayerEnabled}
+					highlighted={settingsHighlight === 'seasonalStatus' && !seasonalStatusLayerEnabled}
+					hint={
+						settingsHighlight === 'seasonalStatus' && !seasonalStatusLayerEnabled
+							? tSeasonal('layerEnableHint')
+							: undefined
+					}
 					icon={<IoSnowOutline className="h-4 w-4" />}
 					label={tSeasonal('layerToggle')}
 					tooltip={tSeasonal('layerTooltip')}
-					onCheckedChange={(checked) => setSeasonalStatusLayerEnabled(checked)}
+					onCheckedChange={(checked) => {
+						setSeasonalStatusLayerEnabled(checked);
+						if (checked) setSettingsHighlight(null);
+					}}
 				/>
 			)}
 			{seasonalStatusFile && seasonalStatusLayerEnabled && (

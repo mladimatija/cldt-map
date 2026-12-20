@@ -35,8 +35,21 @@ export const SHARE_QUERY_PARAM_KEYS = [
 	'waymarked',
 	'poi',
 	'wp',
+	'panel',
+	'plan',
+	'focus',
 	SHARE_TRIP_PARAM_KEY,
 ] as const;
+
+/** Panels a link can open with `panel=` (the ids MapControls registers with usePanel).
+ *  `panel`, `plan` and `focus` are inbound deep links (cldt.hr links into the map):
+ *  share links built in the app never write them, so only parse and the shortener use them. */
+export const SHARE_PANEL_IDS = ['stagePlanner', 'emergency', 'settings', 'poiList', 'progress', 'help'] as const;
+export type SharePanelId = (typeof SHARE_PANEL_IDS)[number];
+
+/** Settings a link can point at with `focus=`: Settings opens at that toggle, highlighted while it is off. */
+export const SHARE_FOCUS_TARGETS = ['seasonalStatus'] as const;
+export type ShareFocusTarget = (typeof SHARE_FOCUS_TARGETS)[number];
 
 /** Netlify Blobs store for `/s/{code}` short links; the shortener and the
  *  monthly cleanup function both use it. */

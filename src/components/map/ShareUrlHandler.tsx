@@ -33,6 +33,8 @@ import {
  * Handles share URL params on load: applies unit, map style (baseMap, trailStyle,
  * layers, dark), and shows trail marker+tooltip at the shared location. Uses the
  * same pulsing marker and trail info tooltip as when the user clicks on the trail.
+ * Links from cldt.hr can also open a panel (`panel=`), open the stage planner for
+ * a range (`plan=`) or point at a setting (`focus=`).
  * After params are applied the query string is removed so `/s/{code}` redirects
  * leave a clean URL in the address bar.
  */
@@ -55,6 +57,7 @@ export default function ShareUrlHandler(): null {
 	const currentDirection = useMapStore((state: MapStoreState) => state.direction);
 	const setRulerEnabled = useMapStore((state: MapStoreState) => state.setRulerEnabled);
 	const setRulerRange = useMapStore((state: MapStoreState) => state.setRulerRange);
+	const planAppliedRef = useRef(false);
 	const gpxLoaded = useStore((state: StoreState) => state.gpxLoaded);
 	const enhancedTrailPoints = useStore((state: TrailState) => state.enhancedTrailPoints);
 
@@ -80,10 +83,54 @@ export default function ShareUrlHandler(): null {
 		if (params.dir && params.dir !== useMapStore.getState().direction) {
 			setDirection(params.dir);
 		}
+		const store = useMapStore.getState();
+		if (params.focus === 'seasonalStatus') {
+			// Settings opens at the overlays; the toggle stays highlighted until the layer is on.
+			store.openSettingsToOverlays();
+			if (!store.seasonalStatusLayerEnabled) store.setSettingsHighlight('seasonalStatus');
+		} else if (params.panel && params.panel !== 'stagePlanner' && !params.plan) {
+			// The stage planner opens once the trail has loaded (below): its range needs the trail length.
+			store.setOpenPanel(params.panel);
+		}
 		if (!shareParamsNeedMapFollowUp(params)) {
 			clearShareUrl();
 		}
 	}, [clearShareUrl, setDirection]);
+
+	// Stage planner (`panel=stagePlanner`), optionally for a range (`plan=from,to`, travel
+	// km under the link's `dir`). It opens once the trail has loaded, so its range
+	// defaults to the whole trail; a `plan` range is filled in and the map fits that
+	// stretch. An existing plan is never changed.
+	useEffect(() => {
+		const params = shareParamsRef.current;
+		if (!params || planAppliedRef.current) return;
+		if (!params.plan && params.panel !== 'stagePlanner') return;
+		if (params.dir && params.dir !== currentDirection) return;
+		if (!gpxLoaded || !enhancedTrailPoints?.length) return;
+		planAppliedRef.current = true;
+
+		const store = useMapStore.getState();
+		if (params.plan) {
+			const totalM = enhancedTrailPoints[enhancedTrailPoints.length - 1].distanceFromStart;
+			const totalKm = totalM / 1000;
+			const fromKm = Math.min(params.plan.fromKm, totalKm);
+			const toKm = Math.min(params.plan.toKm, totalKm);
+			if (toKm > fromKm) {
+				store.setPendingStagePlannerRange({ startKm: fromKm, endKm: toKm });
+				const sobo = toSoboRange(fromKm * 1000, toKm * 1000, currentDirection, totalM);
+				const pts = enhancedTrailPoints.filter(
+					(p) => p.distanceFromStart >= sobo.from && p.distanceFromStart <= sobo.to,
+				);
+				if (pts.length > 1) {
+					const bounds = L.latLngBounds(pts.map((p) => [p.lat, p.lng] as L.LatLngTuple));
+					map.whenReady(() => map.fitBounds(bounds, { padding: [40, 40] }));
+				}
+			}
+		}
+		store.setStagePlannerSetupOpen(true);
+		store.setOpenPanel('stagePlanner');
+		if (!params.poi && !params.wp) clearShareUrl();
+	}, [map, currentDirection, gpxLoaded, enhancedTrailPoints, clearShareUrl]);
 
 	// Offer the link's trip state for import: mirror older local data first (a
 	// no-op once done) so the two never mix frames, convert older northbound

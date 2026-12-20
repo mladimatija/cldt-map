@@ -1049,6 +1049,7 @@
 	"seasonalStatus": {
 		"layerToggle": "Stato stagionale del sentiero",
 		"layerTooltip": "Mostra o nascondi le condizioni stagionali del sentiero (chiusure, neve, vento di bora) lungo il percorso",
+		"layerEnableHint": "Attiva per vedere sulla mappa gli avvisi sullo stato del sentiero.",
 		"severity": {
 			"open": "Aperto",
 			"caution": "Cautela",
