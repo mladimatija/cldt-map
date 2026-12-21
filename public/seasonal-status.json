@@ -1,5 +1,5 @@
 {
-	"lastUpdated": "2026-12-15",
+	"lastUpdated": "2026-12-21",
 	"source": "CLDT Seasonal Trail Status",
 	"sourceUrl": "https://cldt.hr",
 	"entries": [
@@ -11,25 +11,11 @@
 			"distanceEndKm": 290,
 			"validFrom": "2026-10-29",
 			"validUntil": "2027-01-01",
-			"note_en": "On trails no. 114 and 183 on Papuk, walking, hiking and strolling are not recommended until New Year.",
-			"note_hr": "Na putovima br. 114 i 183 na Papuku ne preporučuje se hodanje, planinarenje ni šetanje do Nove godine.",
+			"note_en": "On trails no. 114 and 183 on Papuk, walking, hiking and strolling are not recommended until New Year, due to extensive logging and timber hauling by Hrvatske šume.",
+			"note_hr": "Zbog obimne sječe i izvlačenja drvne mase koje provode djelatnici Hrvatskih šuma, Šumarije Velika, na putovima br. 114 i 183 na Papuku ne preporučuje se hodanje, planinarenje ni šetanje do Nove godine.",
 			"source": "HPS - Planinarski putovi (vijesti)",
 			"sourceUrl": "https://www.hps.hr/novosti/planinarski-putovi/",
-			"lastUpdated": "2026-12-15"
-		},
-		{
-			"id": "medvednica-bikcevic-fallen-tree-2026",
-			"severity": "caution",
-			"season": "winter",
-			"distanceStartKm": 788,
-			"distanceEndKm": 796,
-			"validFrom": "2026-12-15",
-			"validUntil": "2026-12-29",
-			"note_en": "On Bikčevićeva staza, about 300 metres from the lower start, there is an obstacle: a fallen tree across a narrow part of the path along a steep slope.",
-			"note_hr": "Na Bikčevićevoj stazi, oko 300 metara od donjeg početka nalazi se prepreka - srušeno stablo preko uskog dijela puta uz strminu.",
-			"source": "HPS - Planinarski putovi (vijesti)",
-			"sourceUrl": "https://www.hps.hr/novosti/planinarski-putovi/",
-			"lastUpdated": "2026-12-15"
+			"lastUpdated": "2026-12-21"
 		}
 	]
 }
