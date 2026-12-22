@@ -62,6 +62,7 @@ import {
 	shareGpxFile,
 	type GpxDocMeta,
 } from '@/lib/gpx-export';
+import { countTrailGpxDownload } from '@/lib/gpx-download-count';
 import { sacMaxForKmRange } from '@/lib/trail-osm-tags';
 import { dominantSurfaceForKmRange } from '@/lib/surface-section-stats';
 import { siteMetadata } from '@/lib/metadata';
@@ -550,7 +551,9 @@ export default function ElevationChart({ className = '' }: ElevationChartProps):
 
 	const handleGpxConfirm = (): void => {
 		const payload = buildGpxPayload();
-		if (payload) downloadGpxFile(payload.gpx, payload.filename);
+		if (!payload) return;
+		downloadGpxFile(payload.gpx, payload.filename);
+		countTrailGpxDownload();
 	};
 
 	const handleGpxShare = (): void => {

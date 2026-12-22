@@ -26,6 +26,7 @@ import { tileCacheTtlDays, TRAIL_OFF_TRAIL_THRESHOLD_M } from '@/lib/config';
 import { formatDistance } from '@/lib/format';
 import { isMobile } from '@/lib/device';
 import { downloadGpxFile } from '@/lib/gpx-export';
+import { countTrailGpxDownload } from '@/lib/gpx-download-count';
 import { Button } from '@/components/ui/Button';
 import { SettingsToggleRow } from './SettingsToggleRow';
 import { CacheHealthStatus } from './CacheHealthStatus';
@@ -259,6 +260,7 @@ export function MapControlsTileCachePanel({ embedded = false }: MapControlsTileC
 	const handleSaveTrailGpx = useCallback((): void => {
 		if (!rawGpxData) return;
 		downloadGpxFile(rawGpxData, tGpx('filenameFullTrail'));
+		countTrailGpxDownload();
 	}, [rawGpxData, tGpx]);
 
 	const handleClearAll = async (): Promise<void> => {
