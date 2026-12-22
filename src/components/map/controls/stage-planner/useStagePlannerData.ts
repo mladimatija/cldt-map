@@ -59,6 +59,7 @@ import {
 	type GpxDocMeta,
 	type GpxWaypoint,
 } from '@/lib/gpx-export';
+import { countTrailGpxDownload } from '@/lib/gpx-download-count';
 import { sacMaxForKmRange } from '@/lib/trail-osm-tags';
 import { hasTrailJunctions, type TrailJunction } from '@/lib/trail-junctions';
 import { dominantSurfaceForKmRange } from '@/lib/surface-section-stats';
@@ -454,6 +455,7 @@ export function useStagePlannerData() {
 			meta,
 		);
 		downloadGpxFile(gpx, `cldt-stage-${activeStageIndex + 1}.gpx`);
+		countTrailGpxDownload();
 	};
 
 	const handleFitExport = async (): Promise<void> => {
@@ -907,6 +909,7 @@ export function useStagePlannerData() {
 			meta,
 		);
 		downloadGpxFile(gpx, `cldt-stage-${activeStageIndex + 1}-trip-package.gpx`);
+		countTrailGpxDownload();
 	};
 
 	const handlePoiClick = useCallback((poi: Poi): void => requestOpenPoi(poi.id), [requestOpenPoi]);
