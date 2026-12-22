@@ -39,6 +39,7 @@ import { cn } from '@/lib/cn';
 import { formatDistance } from '@/lib/format';
 import { parseGpxWaypoints, gpxWaypointsToUserWaypoints } from '@/lib/user-waypoint-import';
 import { TRAIL_SECTIONS } from '@/lib/trail-sections';
+import { milestonesFor, nextMilestone } from '@/lib/milestones';
 import { buildSpatialGrid } from '@/lib/spatial-grid';
 import { computeTrackStats, trackBounds, trackOnTrailKms } from '@/lib/imported-tracks';
 import SmartTooltip from '@/components/ui/SmartTooltip';
@@ -125,6 +126,11 @@ export function MapControlsProgressPanel(): React.ReactElement | null {
 	);
 	const pct = totalKm > 0 ? Math.min(100, (doneKm / totalKm) * 100) : 0;
 	const remainingKm = Math.max(0, totalKm - doneKm);
+
+	const milestoneList = useMemo(() => milestonesFor(totalKm), [totalKm]);
+	const upcomingMilestone = nextMilestone(doneKm, totalKm);
+	const milestoneLabel = (m: { km: number; full: boolean }): string =>
+		m.full ? t('milestoneFull') : t('milestoneKm', { km: m.km });
 
 	const animatedDoneKm = useAnimatedNumber(doneKm);
 	const animatedRemainingKm = useAnimatedNumber(remainingKm);
@@ -366,6 +372,40 @@ export function MapControlsProgressPanel(): React.ReactElement | null {
 								style={{ width: `${pct}%` }}
 							/>
 						</div>
+						{totalKm > 0 ? (
+							<>
+								<ul aria-label={t('milestonesHeading')} className="m-0 mt-2 flex list-none flex-wrap gap-1 p-0">
+									{milestoneList.map((m) => {
+										const reached = doneKm >= m.km;
+										const label = milestoneLabel(m);
+										return (
+											<li
+												className={cn(
+													'rounded-full border px-2 py-0.5 text-[11px] font-medium tabular-nums',
+													reached
+														? 'border-cldt-green bg-cldt-green text-gray-900'
+														: 'border-dashed border-gray-300 text-gray-500 dark:border-[var(--border-color)] dark:text-[var(--text-secondary)]',
+												)}
+												key={m.id}
+												title={t(reached ? 'milestoneReached' : 'milestoneAhead', { label })}
+											>
+												{reached ? <span aria-hidden>★ </span> : null}
+												{label}
+												<span className="sr-only"> {t(reached ? 'milestoneReachedShort' : 'milestoneAheadShort')}</span>
+											</li>
+										);
+									})}
+								</ul>
+								{upcomingMilestone ? (
+									<p className="m-0 mt-1 text-gray-500 dark:text-[var(--text-secondary)]">
+										{t('milestoneNext', {
+											label: milestoneLabel(upcomingMilestone),
+											remaining: fmt(Math.max(0, upcomingMilestone.km - doneKm)),
+										})}
+									</p>
+								) : null}
+							</>
+						) : null}
 					</div>
 					<div className="mt-2 flex flex-col gap-1.5">
 						<label className="flex cursor-pointer items-center gap-2 text-xs text-gray-600 dark:text-[var(--text-secondary)]">
