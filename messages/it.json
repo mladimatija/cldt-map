@@ -1529,7 +1529,18 @@
 		"journalLinkRulerIntersect": "Usa selezione righello sulla traccia",
 		"journalNoTracksImported": "Importa prima una traccia GPX (Importazioni o qui).",
 		"journalAttachEmptyIntersect": "Nessuna parte di questa traccia cade nell'intervallo selezionato.",
-		"journalExportGpxMissing": "Importa il GPX collegato per esportare questo segmento."
+		"journalExportGpxMissing": "Importa il GPX collegato per esportare questo segmento.",
+		"milestonesHeading": "Traguardi",
+		"milestoneKm": "{km} km",
+		"milestoneFull": "Sentiero completo",
+		"milestoneReached": "{label}: raggiunto",
+		"milestoneAhead": "{label}: ancora da fare",
+		"milestoneReachedShort": "(raggiunto)",
+		"milestoneAheadShort": "(ancora da fare)",
+		"milestoneNext": "Prossimo traguardo: {label}, ne mancano {remaining}",
+		"milestoneToast": "{label} sul CLDT. Ben fatto!",
+		"milestoneToastFull": "Hai percorso tutto il CLDT. Complimenti!",
+		"milestoneToastClose": "Chiudi"
 	},
 	"help": {
 		"startHereHeading": "Inizia qui",

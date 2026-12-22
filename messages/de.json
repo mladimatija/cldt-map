@@ -1529,7 +1529,18 @@
 		"journalLinkRulerIntersect": "Linealauswahl auf Track anwenden",
 		"journalNoTracksImported": "Zuerst einen GPX-Track importieren (Importe oder hier).",
 		"journalAttachEmptyIntersect": "Kein Teil dieses Tracks liegt im gewählten Streckenabschnitt.",
-		"journalExportGpxMissing": "Importiere den verknüpften GPX, um dieses Segment zu exportieren."
+		"journalExportGpxMissing": "Importiere den verknüpften GPX, um dieses Segment zu exportieren.",
+		"milestonesHeading": "Meilensteine",
+		"milestoneKm": "{km} km",
+		"milestoneFull": "Ganzer Trail",
+		"milestoneReached": "{label}: erreicht",
+		"milestoneAhead": "{label}: noch vor dir",
+		"milestoneReachedShort": "(erreicht)",
+		"milestoneAheadShort": "(noch vor dir)",
+		"milestoneNext": "Nächster Meilenstein: {label}, noch {remaining}",
+		"milestoneToast": "{label} auf dem CLDT. Gut gemacht!",
+		"milestoneToastFull": "Du hast den ganzen CLDT gelaufen. Glückwunsch!",
+		"milestoneToastClose": "Schließen"
 	},
 	"help": {
 		"startHereHeading": "Hier starten",

@@ -22,6 +22,7 @@ import { useWakeLock } from '@/hooks/useWakeLock';
 import { syncPushAlertsLocale } from '@/lib/push-alerts';
 import { ShareCopyToast } from '@/components/map/ShareCopyToast';
 import { TileDownloadCompleteToast } from '@/components/map/TileDownloadCompleteToast';
+import { ProgressMilestoneToast } from '@/components/map/ProgressMilestoneToast';
 import { TripReplaceUndoToast } from '@/components/map/TripReplaceUndoToast';
 import { MapAppearanceFilter } from '@/components/map/MapAppearanceFilter';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
@@ -292,6 +293,9 @@ export default function MapContent(): React.ReactElement {
 			</MapLayerBoundary>
 			<MapLayerBoundary name="TileDownloadCompleteToast">
 				<TileDownloadCompleteToast />
+			</MapLayerBoundary>
+			<MapLayerBoundary name="ProgressMilestoneToast">
+				<ProgressMilestoneToast />
 			</MapLayerBoundary>
 			<MapLayerBoundary name="TripReplaceUndoToast">
 				<TripReplaceUndoToast />

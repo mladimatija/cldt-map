@@ -1529,7 +1529,18 @@
 		"journalLinkRulerIntersect": "Koristi odabir ravnala na tragu",
 		"journalNoTracksImported": "Prvo uvezi GPX trag (Uvozi ili ovdje).",
 		"journalAttachEmptyIntersect": "Nijedan dio ovog traga ne pada u odabranu dionicu staze.",
-		"journalExportGpxMissing": "Uvezi povezani GPX da izvezeš ovaj segment."
+		"journalExportGpxMissing": "Uvezi povezani GPX da izvezeš ovaj segment.",
+		"milestonesHeading": "Prekretnice",
+		"milestoneKm": "{km} km",
+		"milestoneFull": "Cijela staza",
+		"milestoneReached": "{label}: dosegnuto",
+		"milestoneAhead": "{label}: još pred vama",
+		"milestoneReachedShort": "(dosegnuto)",
+		"milestoneAheadShort": "(još pred vama)",
+		"milestoneNext": "Sljedeća prekretnica: {label}, još {remaining}",
+		"milestoneToast": "{label} na CLDT-u. Bravo!",
+		"milestoneToastFull": "Prehodali ste cijeli CLDT. Čestitamo!",
+		"milestoneToastClose": "Zatvori"
 	},
 	"help": {
 		"startHereHeading": "Počnite ovdje",
