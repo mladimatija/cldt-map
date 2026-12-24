@@ -6,6 +6,10 @@
 .pnp.js
 .yarn/install-state.gz
 
+# build-time copy of the trail GPX (scripts/fetch-trail-gpx.mjs)
+/public/data/trail.gpx
+/public/data/trail.gpx.tmp
+
 # enrichment script cache (per-type Overpass results; safe to delete)
 /.cache/
 /.overpass-cache/

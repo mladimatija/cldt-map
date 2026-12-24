@@ -9,7 +9,8 @@
 	},
 	"scripts": {
 		"dev": "next dev",
-		"prebuild": "node scripts/stamp-sw-version.mjs && node scripts/split-pois.mjs",
+		"prebuild": "node scripts/stamp-sw-version.mjs && npm run fetch-gpx && node scripts/split-pois.mjs",
+		"fetch-gpx": "node --env-file-if-exists=.env.local scripts/fetch-trail-gpx.mjs",
 		"build": "next build",
 		"start": "next start",
 		"lint": "eslint .",

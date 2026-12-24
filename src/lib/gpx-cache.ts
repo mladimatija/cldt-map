@@ -62,6 +62,41 @@ async function fetchText(url: string, timeoutMs: number): Promise<string> {
 	}
 }
 
+/** Where the build puts its copy of the trail GPX (scripts/fetch-trail-gpx.mjs). */
+const STATIC_GPX_PATH = '/data/trail.gpx';
+
+/** A missing static file can come back as an HTML page (a 404 body, or a host
+ *  that answers every unknown path with its app shell): only a GPX document
+ *  counts as having found it. */
+function looksLikeGpx(text: string): boolean {
+	return /<gpx[\s>]/.test(text.slice(0, 4096));
+}
+
+/**
+ * Downloads the trail GPX: the static copy made at build time first, then the
+ * proxy to the source URL.
+ *
+ * The static copy is the normal path on a deployed site. It comes from the CDN
+ * compressed and cannot hit a serverless function's time or size limits, which
+ * the proxy can with a file this size (it has to hold the whole GPX before it
+ * answers). The proxy remains for builds made without the copy, which is the
+ * usual case in local development. The cache version rides along as a query so
+ * a bumped version is never answered from an HTTP cache of the old file.
+ */
+async function fetchTrailGpx(gpxUrl: string, cacheVersion: string): Promise<string> {
+	try {
+		const data = await fetchText(`${STATIC_GPX_PATH}?v=${encodeURIComponent(cacheVersion)}`, GPX_FETCH_TIMEOUT_MS);
+		if (looksLikeGpx(data)) return data;
+	} catch {
+		// No static copy in this build (or it could not be fetched): the proxy is next.
+	}
+
+	const proxyBase =
+		process.env.NEXT_PUBLIC_CORS_PROXY ??
+		(typeof window !== 'undefined' ? `${window.location.origin}/api/proxy?url=` : '/api/proxy?url=');
+	return fetchText(`${proxyBase}${encodeURIComponent(gpxUrl)}`, GPX_FETCH_TIMEOUT_MS);
+}
+
 /**
  * Fetches GPX data with caching support and fallback mechanisms.
  * Uses navigator.onLine for offline detection and fetch() for the request.
@@ -127,13 +162,8 @@ async function doFetchGPXWithCache(refresh: boolean): Promise<GPXResult> {
 			};
 		}
 
-		const proxyBase =
-			process.env.NEXT_PUBLIC_CORS_PROXY ??
-			(typeof window !== 'undefined' ? `${window.location.origin}/api/proxy?url=` : '/api/proxy?url=');
-		const fetchUrl = `${proxyBase}${encodeURIComponent(gpxUrl)}`;
-
 		try {
-			const data = await fetchText(fetchUrl, GPX_FETCH_TIMEOUT_MS);
+			const data = await fetchTrailGpx(gpxUrl, cacheVersion);
 
 			const newCache: CachedGPX = {
 				data,
@@ -150,14 +180,14 @@ async function doFetchGPXWithCache(refresh: boolean): Promise<GPXResult> {
 				version: cacheVersion,
 			};
 		} catch (proxyError) {
-			console.error('Error fetching GPX via proxy:', proxyError);
+			console.error('Error fetching GPX:', proxyError);
 
 			if (cachedData) {
 				return {
 					data: cachedData.data,
 					source: 'cache',
 					status: 'fallback',
-					message: 'Proxy failed, using cached data.',
+					message: 'Download failed, using cached data.',
 					timestamp: cachedData.timestamp,
 					version: cachedData.version,
 				};
