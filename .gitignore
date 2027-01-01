@@ -9,6 +9,8 @@
 # build-time copy of the trail GPX (scripts/fetch-trail-gpx.mjs)
 /public/data/trail.gpx
 /public/data/trail.gpx.tmp
+/public/data/trail.bin
+/public/data/trail.bin.tmp
 
 # enrichment script cache (per-type Overpass results; safe to delete)
 /.cache/

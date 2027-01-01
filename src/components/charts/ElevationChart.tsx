@@ -48,6 +48,7 @@ import {
 import { ChartTooltipSync } from './ChartTooltipSync';
 import { SacScaleExplainer } from './SacScaleExplainer';
 import { useElevationChartRulerDrag } from '@/hooks/useElevationChartRulerDrag';
+import { useRawTrailGpx } from '@/hooks/useRawTrailGpx';
 import { MdKeyboardArrowUp, MdKeyboardArrowDown } from 'react-icons/md';
 import { IoDownloadOutline, IoHelpCircleOutline } from 'react-icons/io5';
 import { useTranslations } from 'next-intl';
@@ -84,6 +85,10 @@ export default function ElevationChart({ className = '' }: ElevationChartProps):
 	const [pinnedPoint, setPinnedPoint] = useState<PinnedPoint | null>(null);
 	const [gpxModalOpen, setGpxModalOpen] = useState(false);
 	const [gpxModalMode, setGpxModalMode] = useState<'full' | 'segment'>('full');
+	// The official GPX text is fetched when the download dialog opens, not with
+	// the map; until it arrives (or offline) the export is written from the
+	// loaded points, which carry the same coordinates and heights.
+	const rawGpxData = useRawTrailGpx(gpxModalOpen);
 	const chartAreaRef = useRef<HTMLDivElement | null>(null);
 
 	const units = useMapStore((state: MapStoreState) => state.units);
@@ -101,7 +106,6 @@ export default function ElevationChart({ className = '' }: ElevationChartProps):
 	const trailMetadata = useStore((state: StoreState) => state.trailMetadata);
 	const gpxLoaded = useStore((state: StoreState) => state.gpxLoaded);
 	const gpxLoadFailed = useStore((state: StoreState) => state.gpxLoadFailed);
-	const rawGpxData = useStore((state: StoreState) => state.rawGpxData);
 	const walkingPaceKmh = usePackAdjustedPaceKmh();
 	const gradeAdjustedEta = useMapStore((state: MapStoreState) => state.gradeAdjustedEta);
 	const darkMode = useMapStore((state: MapStoreState) => state.darkMode);

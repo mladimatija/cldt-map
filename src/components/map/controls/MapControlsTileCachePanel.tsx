@@ -25,7 +25,8 @@ import { clearPoiAssetCache, getPoiAssetCount } from '@/lib/poi-prefetch';
 import { tileCacheTtlDays, TRAIL_OFF_TRAIL_THRESHOLD_M } from '@/lib/config';
 import { formatDistance } from '@/lib/format';
 import { isMobile } from '@/lib/device';
-import { downloadGpxFile } from '@/lib/gpx-export';
+import { buildGpxXml, downloadGpxFile } from '@/lib/gpx-export';
+import { loadTrailGpxText } from '@/lib/gpx-cache';
 import { countTrailGpxDownload } from '@/lib/gpx-download-count';
 import { Button } from '@/components/ui/Button';
 import { SettingsToggleRow } from './SettingsToggleRow';
@@ -71,7 +72,6 @@ export function MapControlsTileCachePanel({ embedded = false }: MapControlsTileC
 	const poiPrefetchVersion = useMapStore((s: MapStoreState) => s.poiPrefetchVersion);
 	const poiPrefetchSkipped = useMapStore((s: MapStoreState) => s.poiPrefetchSkipped);
 	const gpxLoaded = useStore((s: StoreState) => s.gpxLoaded);
-	const rawGpxData = useStore((s: StoreState) => s.rawGpxData);
 	const startTileDownload = useMapStore((s: MapStoreState) => s.startTileDownload);
 	const cancelTileDownload = useMapStore((s: MapStoreState) => s.cancelTileDownload);
 	const retryFailedTiles = useMapStore((s: MapStoreState) => s.retryFailedTiles);
@@ -254,14 +254,35 @@ export function MapControlsTileCachePanel({ embedded = false }: MapControlsTileC
 		setLiveCount({ key, count: 0 });
 	};
 
-	/** Hand the already-loaded full-trail GPX to an offline GPS app (OsmAnd /
-	 *  Locus / Gaia) from the same place the corridor tiles were cached. Downloads
-	 *  the raw track verbatim; no new persisted state, no auto-download. */
-	const handleSaveTrailGpx = useCallback((): void => {
-		if (!rawGpxData) return;
-		downloadGpxFile(rawGpxData, tGpx('filenameFullTrail'));
-		countTrailGpxDownload();
-	}, [rawGpxData, tGpx]);
+	/** Hand the full-trail GPX to an offline GPS app (OsmAnd / Locus / Gaia) from
+	 *  the same place the corridor tiles were cached. The official file is
+	 *  fetched on the tap and downloaded verbatim; offline on a device that has
+	 *  no copy of it, the same track is written from the loaded points. No new
+	 *  persisted state, no auto-download. */
+	const [savingTrailGpx, setSavingTrailGpx] = useState(false);
+	const handleSaveTrailGpx = useCallback(async (): Promise<void> => {
+		const filename = tGpx('filenameFullTrail');
+		setSavingTrailGpx(true);
+		try {
+			const official = await loadTrailGpxText();
+			if (official) {
+				downloadGpxFile(official, filename);
+			} else {
+				const points = useStore.getState().enhancedTrailPoints;
+				if (!points?.length) return;
+				downloadGpxFile(
+					buildGpxXml(
+						points.map((p) => ({ lat: p.lat, lng: p.lng, elevation: p.elevation })),
+						'Croatian Long Distance Trail',
+					),
+					filename,
+				);
+			}
+			countTrailGpxDownload();
+		} finally {
+			setSavingTrailGpx(false);
+		}
+	}, [tGpx]);
 
 	const handleClearAll = async (): Promise<void> => {
 		setConfirmClearAll(false);
@@ -289,18 +310,18 @@ export function MapControlsTileCachePanel({ embedded = false }: MapControlsTileC
 					<CacheHealthStatus />
 					{/* One-tap handoff of the full trail track to an offline GPS app,
 					    from the same place the hiker just cached the corridor. */}
-					{rawGpxData && (
-						<Button
-							className="h-8 w-full justify-start text-xs"
-							size="sm"
-							title={t('saveTrailGpxTooltip')}
-							variant="mapControlOutlineSecondary"
-							onClick={handleSaveTrailGpx}
-						>
-							<IoDownloadOutline aria-hidden className="mr-1.5 h-3.5 w-3.5 shrink-0" />
-							{t('saveTrailGpx')}
-						</Button>
-					)}
+					<Button
+						aria-busy={savingTrailGpx}
+						className="h-8 w-full justify-start text-xs"
+						disabled={savingTrailGpx}
+						size="sm"
+						title={t('saveTrailGpxTooltip')}
+						variant="mapControlOutlineSecondary"
+						onClick={() => void handleSaveTrailGpx()}
+					>
+						<IoDownloadOutline aria-hidden className="mr-1.5 h-3.5 w-3.5 shrink-0" />
+						{t('saveTrailGpx')}
+					</Button>
 					{/* Error state */}
 					{tileCacheError && !tileCacheDownloading && (
 						<p className="text-cldt-red text-xs">

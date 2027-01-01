@@ -396,8 +396,8 @@ export function createMapStoreState(getMainStore: () => StoreState): StateCreato
 					points = trailPts.map((pt: { lat: number; lng: number }) => ({ lat: pt.lat, lng: pt.lng }));
 				}
 				if (points.length === 0) {
-					const { fetchAndParseTrailPoints } = await import('../gpx-cache');
-					points = await fetchAndParseTrailPoints();
+					const { loadTrailPoints } = await import('../trail-loader');
+					points = await loadTrailPoints();
 				}
 				if (points.length === 0) return;
 				const { lat, lng } = points[Math.floor(Math.random() * points.length)];

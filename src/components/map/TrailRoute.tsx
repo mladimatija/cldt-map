@@ -37,10 +37,7 @@ import {
 	type SurfaceMixEntry,
 } from '@/lib/surface-section-stats';
 import { TRAIL_SECTIONS, type TrailSection } from '@/lib/trail-sections';
-import { fetchGPXWithCache } from '@/lib/gpx-cache';
-import { computeTrailDataInWorker } from '@/lib/trail-compute-client';
-import { computeFromGpx } from '@/lib/trail-compute';
-import { computedTrailCacheKey, loadComputedTrail, saveComputedTrail } from '@/lib/trail-compute-cache';
+import { loadTrailDataset } from '@/lib/trail-loader';
 import { estimatePassageDays } from '@/lib/map';
 import { clearShareUrlParams, getInitialShareUrlParams, shareParamsSkipInitialTrailFitBounds } from '@/lib/share-url';
 import { formatDistance, formatElevation } from '@/lib/format';
@@ -481,7 +478,6 @@ export default function TrailRoute({ pathOptions = DEFAULT_PATH_OPTIONS }: Trail
 	const clearTrailHighlight = useStore((state: StoreState) => state.clearTrailHighlight);
 	const trailMetadata = useStore((state: StoreState) => state.trailMetadata);
 
-	const setRawGpxData = useStore((state: StoreState) => state.setRawGpxData);
 	const setGpxLoadFailed = useStore((state: StoreState) => state.setGpxLoadFailed);
 	const reloadTrailRequested = useMapStore((state: MapStoreState) => state.reloadTrailRequested);
 
@@ -891,9 +887,9 @@ export default function TrailRoute({ pathOptions = DEFAULT_PATH_OPTIONS }: Trail
 		}
 	}, [isRulerEnabled, clearMarkerAndTooltip, clearTrailHighlight]);
 
-	// Data: fetch the GPX and hydrate both stores, whose trail arrays the render
+	// Data: load the trail dataset and hydrate both stores, whose trail arrays the render
 	// effects draw from. Carries no style input by design, so changing the trail
-	// style never re-reads the GPX nor re-hydrates the stores - which would
+	// style never reloads the trail nor re-hydrates the stores - which would
 	// republish trailPoints / enhancedTrailPoints under fresh identities and
 	// cascade through every subscriber of them.
 	useEffect(() => {
@@ -905,39 +901,21 @@ export default function TrailRoute({ pathOptions = DEFAULT_PATH_OPTIONS }: Trail
 
 		const loadGpxData = async (): Promise<void> => {
 			try {
-				const result = await fetchGPXWithCache();
+				// Kept dataset, compact trail file or GPX: see trail-loader.ts. The
+				// dataset is in SOBO order for both directions, so a direction flip
+				// never reloads it.
+				const result = await loadTrailDataset();
 
 				if (!isMounted) {
 					return;
 				}
 
-				if (result.status === 'error') {
-					console.error('Failed to load GPX data:', result.message);
+				if (!result.ok) {
+					console.error('Failed to load trail data:', result.message);
 					setGpxLoadFailed(true);
 					return;
 				}
-
-				setRawGpxData(result.data);
-
-				// Persisted-compute first: a prior visit's enhanced dataset (keyed by
-				// GPX cache version) lets repeat loads skip the parse + O(n)
-				// enhancement entirely - the largest cold-load block. On a miss, fall
-				// back to the worker (parse + enhance off the main thread) and persist
-				// its output for next time. The dataset is in SOBO order for both
-				// directions, so a direction flip never reloads it.
-				const computedKey = computedTrailCacheKey(result.version);
-				let computed = await loadComputedTrail(computedKey);
-				if (!computed) {
-					computed = await computeTrailDataInWorker(result.data).catch(() => null);
-					if (computed) void saveComputedTrail(computedKey, computed);
-				}
-				// No worker (or it failed): the same computation on the main thread, so
-				// both paths produce identical points, distances and metadata.
-				if (!computed) computed = computeFromGpx(result.data);
-
-				if (!isMounted) {
-					return;
-				}
+				const computed = result.data;
 				if (computed.enhanced.length === 0) {
 					// A track without points (a truncated or wrong file): offer the retry.
 					setGpxLoadFailed(true);
@@ -950,7 +928,7 @@ export default function TrailRoute({ pathOptions = DEFAULT_PATH_OPTIONS }: Trail
 				// stored southbound; it needs the trail length, known from here on.
 				useMapStore.getState().applyKmFrameMigration(computed.metadata.totalDistanceM / 1000);
 			} catch (error) {
-				console.error('Error loading GPX trail:', error);
+				console.error('Error loading trail data:', error);
 				setGpxLoadFailed(true);
 			}
 		};
@@ -960,7 +938,7 @@ export default function TrailRoute({ pathOptions = DEFAULT_PATH_OPTIONS }: Trail
 		return () => {
 			isMounted = false;
 		};
-	}, [map, reloadTrailRequested, setRawGpxData, setGpxLoadFailed]);
+	}, [map, reloadTrailRequested, setGpxLoadFailed]);
 
 	// Route polylines and section boundary chips for the active style. Keyed on the
 	// loaded route, so a style change redraws from data already in memory.

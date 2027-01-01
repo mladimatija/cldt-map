@@ -323,10 +323,11 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // The trail GPX is about 13 MB and the page keeps its own copy (IndexedDB,
-    // see gpx-cache.ts): a second copy in the app-shell cache would double the
-    // storage for nothing. Straight to the network, like the API routes.
-    if (url.pathname === '/data/trail.gpx') return;
+    // The trail files: the page keeps the trail itself in IndexedDB (the computed
+    // dataset, see trail-loader.ts), so a copy of the compact file or of the
+    // 13 MB GPX in the app-shell cache would store the trail twice for nothing.
+    // Straight to the network, like the API routes.
+    if (url.pathname === '/data/trail.gpx' || url.pathname === '/data/trail.bin') return;
 
     // Build output is content-hashed, so a cached copy is always current.
     if (url.pathname.startsWith('/_next/static/')) {

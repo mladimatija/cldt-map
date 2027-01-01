@@ -1,20 +1,22 @@
 /**
- * Trail computation Web Worker: parses the GPX and builds the enhanced
- * trail dataset off the main thread. One job per message; the client
- * terminates the worker after the response, so no lifecycle state lives
- * here.
+ * Trail computation Web Worker: builds the enhanced trail dataset off the main
+ * thread, from the compact trail file or from the GPX text, and hands it back
+ * as typed-array columns whose buffers are transferred, not copied. One job
+ * per message; the client terminates the worker after the response, so no
+ * lifecycle state lives here.
  */
 
-import { computeFromGpx } from '@/lib/trail-compute';
+import { computeFromBinary, computeFromGpx } from '@/lib/trail-compute';
+import { toTrailColumns, trailColumnBuffers } from '@/lib/trail-columns';
 
-interface TrailWorkerRequest {
-	gpxText: string;
-}
+type TrailWorkerRequest = { gpxText: string } | { binary: ArrayBuffer };
 
 self.onmessage = (event: MessageEvent<TrailWorkerRequest>) => {
 	try {
-		const payload = computeFromGpx(event.data.gpxText);
-		self.postMessage({ ok: true as const, payload });
+		const request = event.data;
+		const computed = 'binary' in request ? computeFromBinary(request.binary) : computeFromGpx(request.gpxText);
+		const columns = toTrailColumns(computed);
+		self.postMessage({ ok: true as const, columns }, { transfer: trailColumnBuffers(columns) });
 	} catch (error) {
 		self.postMessage({ ok: false as const, error: error instanceof Error ? error.message : 'worker failure' });
 	}

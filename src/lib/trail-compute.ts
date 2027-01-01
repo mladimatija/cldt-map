@@ -1,9 +1,10 @@
 /**
  * Pure, Leaflet-free trail computation: GPX track parse + enhanced-point
  * construction + metadata totals. The single implementation for the app:
- * it runs inside the trail Web Worker so a ~100k-point GPX never blocks the
- * main thread on cold load, and TrailRoute calls computeFromGpx directly when
- * the worker is unavailable.
+ * it runs inside the trail Web Worker so a ~150k-point track never blocks the
+ * main thread on cold load, and TrailRoute calls it directly when the worker
+ * is unavailable. Two sources, one result: the compact trail file
+ * (computeFromBinary) and the GPX (computeFromGpx).
  *
  * Distances use the haversine formula (R=6371000), as do the data scripts
  * (scripts/lib/trail.ts), so app and script km agree.
@@ -13,6 +14,7 @@ import { haversineDistanceM } from './haversine';
 import { computeBearing } from './distance-utils';
 import { TRAIL_SECTIONS } from './trail-sections';
 import { parseTrackPoints } from './gpx-parser';
+import { decodeTrailBinary } from './trail-binary';
 import type { EnhancedTrailPoint } from './store/types';
 
 export interface ComputedTrailData {
@@ -49,10 +51,15 @@ function bucketGradePct(absGradePct: number): 0 | 1 | 2 | 3 | 4 {
  * src/lib/trail-frame.ts converts to the hiker's travel frame at the display
  * edges.
  */
-function computeTrailData(points: { lat: number; lng: number; ele?: number }[]): ComputedTrailData {
+function computeTrailData(
+	points: { lat: number; lng: number; ele?: number }[],
+	/** For a source that records whether the track has heights (the compact
+	 *  file, where a missing height is stored as 0); else told from the points. */
+	knownHasElevation?: boolean,
+): ComputedTrailData {
 	if (points.length === 0) throw new Error('GPX track has no points');
 
-	const hasElevation = points.some((p) => p.ele !== undefined && p.ele !== null);
+	const hasElevation = knownHasElevation ?? points.some((p) => p.ele !== undefined && p.ele !== null);
 	const elevations = points.map((p) => p.ele ?? 0);
 
 	const enhanced: EnhancedTrailPoint[] = [];
@@ -124,4 +131,16 @@ function computeTrailData(points: { lat: number; lng: number; ele?: number }[]):
 /** One-call worker entry: parse + compute. */
 export function computeFromGpx(gpxText: string): ComputedTrailData {
 	return computeTrailData(parseTrackPoints(gpxText));
+}
+
+/** The same from the compact trail file (already unpacked). The file holds the
+ *  GPX's own numbers exactly, so the result is the one computeFromGpx gives for
+ *  the GPX it was made from. */
+export function computeFromBinary(buffer: ArrayBuffer): ComputedTrailData {
+	const track = decodeTrailBinary(buffer);
+	const points = new Array<{ lat: number; lng: number; ele: number }>(track.lat.length);
+	for (let i = 0; i < points.length; i++) {
+		points[i] = { lat: track.lat[i], lng: track.lng[i], ele: track.ele[i] };
+	}
+	return computeTrailData(points, track.hasElevation);
 }

@@ -15,6 +15,9 @@
  * NEXT_PUBLIC_GPX_URL is inlined into the client at build time anyway, so a
  * new GPX has always needed a rebuild; the copy is taken in the same build.
  *
+ * Beside the GPX it writes public/data/trail.bin, a compact exact copy of the
+ * track that the app loads in place of the GPX (see writeCompactTrail).
+ *
  * Outcomes:
  *  - URL not set (CI builds, forks): nothing to do, exit 0.
  *  - Downloaded and looks like a GPX track: written, exit 0.
@@ -22,7 +25,8 @@
  *    so a site without its trail is never published and the previous deploy
  *    stays live. Elsewhere a warning; a copy from an earlier build is kept.
  */
-import { mkdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -35,6 +39,8 @@ const RETRY_DELAY_MS = 5_000;
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outPath = path.join(projectRoot, 'public', 'data', 'trail.gpx');
 const tmpPath = `${outPath}.tmp`;
+/** The compact copy the app loads first: see writeCompactTrail. */
+const binPath = path.join(projectRoot, 'public', 'data', 'trail.bin');
 
 const log = (message) => console.log(`[trail-gpx] ${message}`);
 /** fetch() reports every network failure as "fetch failed"; the reason is in `cause`. */
@@ -95,6 +101,135 @@ function assertLooksLikeTrailGpx(bytes) {
 	if (!/<trkpt\b/.test(text)) throw new PermanentError('file has no track points');
 }
 
+/** Digits after the decimal point in a number as the file writes it. */
+function decimalsOf(text) {
+	const match = /^-?\d+(?:\.(\d+))?$/.exec(text.trim());
+	return match ? (match[1]?.length ?? 0) : -1;
+}
+
+/**
+ * The track as the app reads it (src/lib/gpx-parser.ts, parseTrackPoints): the
+ * points of the first <trk>, each with lat, lon and an optional <ele>. Kept as
+ * the strings the file holds, so their precision can be told.
+ */
+function readTrackPoints(text) {
+	const trk = /<trk[\s>][\s\S]*?<\/trk>/.exec(text);
+	const scope = trk ? trk[0] : text;
+	const points = [];
+	const pointRe = /<trkpt\b([^>]*)>([\s\S]*?)<\/trkpt>|<trkpt\b([^>]*)\/>/g;
+	let m;
+	while ((m = pointRe.exec(scope)) !== null) {
+		const attrs = m[1] ?? m[3] ?? '';
+		const lat = /lat="([^"]+)"/.exec(attrs)?.[1];
+		const lon = /lon="([^"]+)"/.exec(attrs)?.[1];
+		if (lat === undefined || lon === undefined) continue;
+		if (Number.isNaN(parseFloat(lat)) || Number.isNaN(parseFloat(lon))) continue;
+		const eleText = /<ele>([^<]+)<\/ele>/.exec(m[2] ?? '')?.[1];
+		const ele = eleText !== undefined && !Number.isNaN(parseFloat(eleText)) ? eleText : undefined;
+		points.push({ lat, lon, ele });
+	}
+	return points;
+}
+
+/**
+ * Writes public/data/trail.bin: the track's coordinates and heights as
+ * integers, delta-encoded and gzipped. About a third of the GPX's size on the
+ * wire, and the app reads it without parsing 13 MB of XML (src/lib/trail-binary.ts
+ * has the reader and the layout). The GPX copy stays: it is what a hiker
+ * downloads, and what the app falls back to.
+ *
+ * The encoding is exact or it is not written: every number must come back
+ * bit for bit as parseFloat read it from the GPX, so distances in the app stay
+ * the ones the data scripts compute from the same file. A file whose numbers do
+ * not fit (more digits than an int32 holds, exponents) just gets no compact
+ * copy. Returns a line for the build log.
+ */
+function writeCompactTrail(gpxBytes) {
+	const points = readTrackPoints(gpxBytes.toString('utf8'));
+	if (points.length < 2) return 'no compact copy: fewer than two track points';
+
+	let coordDecimals = 0;
+	let eleDecimals = 0;
+	let hasElevation = false;
+	for (const p of points) {
+		const latD = decimalsOf(p.lat);
+		const lonD = decimalsOf(p.lon);
+		if (latD < 0 || lonD < 0) return 'no compact copy: a coordinate is not a plain decimal';
+		coordDecimals = Math.max(coordDecimals, latD, lonD);
+		if (p.ele !== undefined) {
+			const eleD = decimalsOf(p.ele);
+			if (eleD < 0) return 'no compact copy: a height is not a plain decimal';
+			eleDecimals = Math.max(eleDecimals, eleD);
+			hasElevation = true;
+		}
+	}
+	// 180 * 10^7 still fits an int32; heights to the millimetre do with room to spare.
+	if (coordDecimals > 7 || eleDecimals > 3) return 'no compact copy: more precision than the format holds';
+
+	const coordScale = 10 ** coordDecimals;
+	const eleScale = 10 ** eleDecimals;
+	const n = points.length;
+	const header = 12;
+	const buffer = Buffer.alloc(header + n * 12);
+	buffer.write('CLDT', 0, 'latin1');
+	buffer.writeUInt8(1, 4);
+	buffer.writeUInt8(coordDecimals, 5);
+	buffer.writeUInt8(eleDecimals, 6);
+	buffer.writeUInt8(hasElevation ? 1 : 0, 7);
+	buffer.writeUInt32LE(n, 8);
+
+	const INT32_MAX = 2 ** 31 - 1;
+	let prevLat = 0;
+	let prevLon = 0;
+	let prevEle = 0;
+	for (let i = 0; i < n; i++) {
+		const p = points[i];
+		const latValue = parseFloat(p.lat);
+		const lonValue = parseFloat(p.lon);
+		const eleValue = p.ele !== undefined ? parseFloat(p.ele) : 0;
+		const lat = Math.round(latValue * coordScale);
+		const lon = Math.round(lonValue * coordScale);
+		const ele = Math.round(eleValue * eleScale);
+		// What the reader computes must be the very double the GPX parser produced.
+		if (lat / coordScale !== latValue || lon / coordScale !== lonValue || ele / eleScale !== eleValue) {
+			return 'no compact copy: a value does not survive the encoding exactly';
+		}
+		const dLat = lat - prevLat;
+		const dLon = lon - prevLon;
+		const dEle = ele - prevEle;
+		if (Math.abs(dLat) > INT32_MAX || Math.abs(dLon) > INT32_MAX || Math.abs(dEle) > INT32_MAX) {
+			return 'no compact copy: a value is out of range';
+		}
+		buffer.writeInt32LE(dLat, header + i * 4);
+		buffer.writeInt32LE(dLon, header + n * 4 + i * 4);
+		buffer.writeInt32LE(dEle, header + n * 8 + i * 4);
+		prevLat = lat;
+		prevLon = lon;
+		prevEle = ele;
+	}
+
+	const packed = gzipSync(buffer, { level: 9 });
+	const binTmp = `${binPath}.tmp`;
+	writeFileSync(binTmp, packed);
+	renameSync(binTmp, binPath);
+	return `compact copy: ${n} points, ${(packed.length / 1024).toFixed(0)} KB in public/data/trail.bin`;
+}
+
+/** The compact copy for whatever GPX copy is on disk; never fails the build,
+ *  because the app reads the GPX when there is none. A stale compact copy is
+ *  removed so it cannot outlive the GPX it was made from. */
+function refreshCompactTrail(gpxBytes) {
+	try {
+		const result = writeCompactTrail(gpxBytes);
+		if (result.startsWith('no compact copy')) rmSync(binPath, { force: true });
+		log(result);
+	} catch (error) {
+		rmSync(binPath, { force: true });
+		rmSync(`${binPath}.tmp`, { force: true });
+		log(`no compact copy: ${reason(error)}`);
+	}
+}
+
 async function main() {
 	const url = process.env.NEXT_PUBLIC_GPX_URL?.trim();
 	if (!url) {
@@ -122,6 +257,7 @@ async function main() {
 			writeFileSync(tmpPath, bytes);
 			renameSync(tmpPath, outPath);
 			log(`saved ${(bytes.length / 1024 / 1024).toFixed(1)} MB to public/data/trail.gpx`);
+			refreshCompactTrail(bytes);
 			return;
 		} catch (error) {
 			lastError = error;
@@ -139,6 +275,8 @@ async function main() {
 		);
 	}
 	const kept = existingCopyBytes();
+	// The earlier GPX copy may predate the compact format, or have lost its pair.
+	if (kept > 0) refreshCompactTrail(readFileSync(outPath));
 	log(
 		kept > 0
 			? 'download failed; keeping the copy from an earlier build.'

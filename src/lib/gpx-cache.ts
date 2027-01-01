@@ -2,7 +2,6 @@
 
 import localforage from 'localforage';
 import { NetworkError } from '@/lib/errors';
-import { parseGpx } from './gpx-parser';
 import { clearComputedTrails } from './trail-compute-cache';
 
 // Configure localforage
@@ -211,27 +210,59 @@ async function doFetchGPXWithCache(refresh: boolean): Promise<GPXResult> {
 }
 
 /**
- * Retry after a failed trail load: fetches the GPX from the network even when
- * the cache is current. The cached copy is replaced only when that succeeds,
- * so a failed retry (offline, server down) keeps the trail the device has. A
- * replaced GPX also drops the computed dataset, which is keyed by the cache
- * version alone and may have been built from the old file.
+ * Retry after a failed trail load: drops what the device holds of the trail
+ * (the computed dataset and any GPX copy), so the retry reads everything from
+ * the network again. A load only fails when those copies could not produce a
+ * trail, so nothing usable is lost.
  */
-export async function refreshGPXCache(): Promise<void> {
-	const result = await fetchGPXWithCache({ refresh: true });
-	if (result.source === 'network') await clearComputedTrails();
+export async function resetTrailCaches(): Promise<void> {
+	await clearComputedTrails();
+	await dropCachedGpx();
 }
 
-/**
- * Fetches GPX and parses to trail points. Used for dev features (e.g., fake location on trail)
- * when trail data may not be loaded (e.g., on Test Store page).
- */
-export async function fetchAndParseTrailPoints(): Promise<{ lat: number; lng: number }[]> {
-	const result = await fetchGPXWithCache();
-	if (result.status === 'error' || !result.data) {
-		return [];
+/** Removes the GPX text kept in IndexedDB (best-effort). The trail itself is
+ *  kept as the computed dataset (trail-compute-cache.ts); see trail-loader.ts
+ *  for when the text has no reader left. */
+export async function dropCachedGpx(): Promise<void> {
+	try {
+		await localforage.removeItem(GPX_CACHE_KEY);
+	} catch {
+		// best-effort: a leftover copy costs storage, nothing else
 	}
-	const parsed = parseGpx(result.data);
-	const firstTrack = parsed.tracks[0];
-	return firstTrack ? firstTrack.points.map(({ lat, lng }) => ({ lat, lng })) : [];
+}
+
+let inFlightGpxText: Promise<string | null> | null = null;
+
+/**
+ * The trail's GPX text, for handing the official file to the hiker (download,
+ * save for an offline app). Fetched when asked for and not kept: the map does
+ * not need it, and holding 13 MB of text in memory or IndexedDB for a download
+ * most sessions never make is waste. From the network (static copy, then the
+ * proxy), else the copy an older version left in IndexedDB. Null when neither
+ * is available (offline on a fresh install): callers then write a GPX from the
+ * loaded points, which carry the same coordinates and heights.
+ */
+export function loadTrailGpxText(): Promise<string | null> {
+	inFlightGpxText ??= readTrailGpxText().finally(() => {
+		inFlightGpxText = null;
+	});
+	return inFlightGpxText;
+}
+
+async function readTrailGpxText(): Promise<string | null> {
+	const gpxUrl = process.env.NEXT_PUBLIC_GPX_URL;
+	const cacheVersion = process.env.NEXT_PUBLIC_CACHE_VERSION || '1';
+	if (gpxUrl && isOnline()) {
+		try {
+			return await fetchTrailGpx(gpxUrl, cacheVersion);
+		} catch {
+			// the kept copy is next
+		}
+	}
+	try {
+		const cached = await localforage.getItem<CachedGPX>(GPX_CACHE_KEY);
+		return cached?.data || null;
+	} catch {
+		return null;
+	}
 }

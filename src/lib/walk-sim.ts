@@ -48,8 +48,8 @@ async function loadTrail(): Promise<boolean> {
 		sourcePoints = enhanced;
 		return true;
 	}
-	const { fetchAndParseTrailPoints } = await import('./gpx-cache');
-	points = await fetchAndParseTrailPoints();
+	const { loadTrailPoints } = await import('./trail-loader');
+	points = await loadTrailPoints();
 	if (points.length < 2) return false;
 	cumM = new Array<number>(points.length);
 	cumM[0] = 0;
