@@ -212,7 +212,9 @@ export async function POST(request: NextRequest): Promise<Response> {
 		});
 
 		if (response.stop_reason === 'max_tokens' || response.stop_reason === 'refusal') {
-			const category = response.stop_details?.category;
+			// Only a refusal's details carry a category; the other stop kinds do not.
+			const details = response.stop_details;
+			const category = details && 'category' in details ? details.category : null;
 			console.error(`[narrative] stop_reason ${response.stop_reason}${category ? ` (${category})` : ''}`);
 			return NextResponse.json({ error: 'Narrative generation failed' }, { status: 502 });
 		}
