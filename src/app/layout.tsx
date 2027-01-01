@@ -6,6 +6,7 @@ import { headers } from 'next/headers';
 import React, { Suspense } from 'react';
 import './globals.css';
 import { getDefaultMapTileUrl } from '@/lib/config';
+import { DISPLAY_BOOT_SCRIPT } from '@/lib/display-defaults';
 import { siteMetadata } from '@/lib/metadata';
 import ThemeProvider from '@/components/common/ThemeProvider';
 
@@ -56,11 +57,25 @@ const TILE_ORIGINS = [
 	'https://c.tile.openstreetmap.org',
 ] as const;
 
-function HtmlShell({ lang, children }: { lang: string; children: React.ReactNode }): React.ReactElement {
+function HtmlShell({
+	lang,
+	nonce,
+	children,
+}: {
+	lang: string;
+	/** The request's CSP nonce; without one (the Suspense fallback shell) the
+	 *  boot script is left out, since the CSP would refuse it. */
+	nonce?: string;
+	children: React.ReactNode;
+}): React.ReactElement {
 	const lcpTileUrl = getDefaultMapTileUrl();
 	return (
-		<html className="h-full" lang={lang}>
+		// The boot script adds the display classes (dark, touch targets, text
+		// size) to <html> before React hydrates, so its class differs from what
+		// the server rendered: that difference is intended.
+		<html suppressHydrationWarning className="h-full" lang={lang}>
 			<head>
+				{nonce && <script dangerouslySetInnerHTML={{ __html: DISPLAY_BOOT_SCRIPT }} nonce={nonce} />}
 				{TILE_ORIGINS.map((origin) => (
 					<link crossOrigin="" href={origin} key={origin} rel="preconnect" />
 				))}
@@ -77,7 +92,12 @@ function HtmlShell({ lang, children }: { lang: string; children: React.ReactNode
 async function LocaleHtml({ children }: { children: React.ReactNode }): Promise<React.ReactElement> {
 	const headersList = await headers();
 	const locale = headersList.get('x-next-intl-locale') ?? 'en';
-	return <HtmlShell lang={locale}>{children}</HtmlShell>;
+	const nonce = headersList.get('x-nonce') ?? undefined;
+	return (
+		<HtmlShell lang={locale} nonce={nonce}>
+			{children}
+		</HtmlShell>
+	);
 }
 
 export default function RootLayout({

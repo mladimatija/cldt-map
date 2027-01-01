@@ -7,6 +7,7 @@
  * actions are two-step (click arms, second click fires).
  */
 import React, { useRef, useState } from 'react';
+import { MAP_STORE_STORAGE_KEY } from '@/lib/display-defaults';
 import { useTranslations } from 'next-intl';
 import { useMapStore, type MapStoreState } from '@/lib/store';
 import { flushPersistedStores } from '@/lib/store/debounced-storage';
@@ -14,7 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 
 /** zustand persist key for the map store (see map-store.ts). */
-const PERSIST_KEY = 'cldt-map-storage';
+const PERSIST_KEY = MAP_STORE_STORAGE_KEY;
 /** Session-scoped banner-dismissal keys. */
 const DISMISSAL_KEYS = ['cldt-dismissed-notices', 'cldt-dismissed-weather-warnings', 'cldt-dismissed-mine-warnings'];
 /** Offline POI asset bucket (see poi-prefetch.ts). */

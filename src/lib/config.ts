@@ -2,7 +2,6 @@ import type { TrailDirection, UnitSystem } from './types';
 import { BaseMapProvider } from './services/base-map-provider';
 import { isBaseMapProviderAvailable } from './services/map-service-config';
 import { DEFAULT_POI_TYPES } from './poi-types';
-import { isUiTextScale, type UiTextScale } from './ui-text-scale';
 import { clampPaceFactor } from './pack-weight';
 
 /**
@@ -69,10 +68,6 @@ function envBaseMapProvider(value: string | undefined, defaultVal: string): stri
 	return value;
 }
 
-function envUiTextScale(value: string | undefined): UiTextScale {
-	return isUiTextScale(value) ? value : 'default';
-}
-
 /** Default map center (Croatia) and zoom for initial load */
 export const mapDefaults = {
 	center: envMapCenter(process.env.NEXT_PUBLIC_DEFAULT_MAP_CENTER, [44.4268, 16.438]),
@@ -114,17 +109,11 @@ export const config = {
 	/** Default base map layer */
 	baseMapProvider: envBaseMapProvider(process.env.NEXT_PUBLIC_DEFAULT_BASE_MAP, BaseMapProvider.OPEN_STREET_MAP),
 
-	/** Dark mode by default */
-	darkMode: envBool(process.env.NEXT_PUBLIC_DEFAULT_DARK_MODE, false),
+	// Dark mode, large touch targets and UI text size: display-defaults.ts (the
+	// device decides where the deployment sets no default).
 
 	/** Battery saver mode by default */
 	batterySaverMode: envBool(process.env.NEXT_PUBLIC_DEFAULT_BATTERY_SAVER, false),
-
-	/** Large touch targets by default (accessibility) */
-	largeTouchTargets: envBool(process.env.NEXT_PUBLIC_DEFAULT_LARGE_TOUCH_TARGETS, false),
-
-	/** UI text size (accessibility): default | large | larger */
-	uiTextScale: envUiTextScale(process.env.NEXT_PUBLIC_DEFAULT_UI_TEXT_SCALE),
 
 	/** Distance ruler enabled by default */
 	rulerEnabled: envBool(process.env.NEXT_PUBLIC_DEFAULT_RULER_ENABLED, false),

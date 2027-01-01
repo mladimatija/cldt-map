@@ -55,12 +55,12 @@ interface MapWrapperProps {
 // Loading component with animation
 function MapLoading({ text }: { text: string }): ReactElement {
 	return (
-		<div className="flex h-full w-full flex-col items-center justify-center bg-white">
+		<div className="flex h-full w-full flex-col items-center justify-center bg-white dark:bg-[var(--bg-primary)]">
 			<div className="relative mb-3 h-16 w-16">
 				<div className="border-t-cldt-blue border-r-cldt-green border-b-cldt-blue border-l-cldt-green absolute top-0 left-0 h-full w-full animate-spin rounded-full border-4 motion-reduce:animate-none"></div>
-				<div className="absolute top-[15%] left-[15%] h-[70%] w-[70%] rounded-full bg-white"></div>
+				<div className="absolute top-[15%] left-[15%] h-[70%] w-[70%] rounded-full bg-white dark:bg-[var(--bg-primary)]"></div>
 			</div>
-			<p className="text-lg font-medium text-gray-600">{text}</p>
+			<p className="text-lg font-medium text-gray-600 dark:text-[var(--text-secondary)]">{text}</p>
 		</div>
 	);
 }
@@ -145,7 +145,7 @@ export default function MapWrapper(_props?: MapWrapperProps): ReactElement {
 			<SevereWeatherBanner />
 			<SeasonalStatusBanner />
 			<SeasonalStatusFreshnessBanner />
-			<div className="relative min-h-0 flex-1 bg-white" ref={mapContainerRef}>
+			<div className="relative min-h-0 flex-1 bg-white dark:bg-[var(--bg-primary)]" ref={mapContainerRef}>
 				{/* The logo lives in the map area, not the page shell, so the banner
 				    stack above pushes it down with the map instead of covering it. */}
 				<Header />

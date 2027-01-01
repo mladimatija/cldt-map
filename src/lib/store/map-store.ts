@@ -15,6 +15,12 @@ import {
 	seasonalStatusLayerEnabledOverride,
 	TRAIL_OFF_TRAIL_THRESHOLD_M,
 } from '../config';
+import {
+	defaultDarkMode,
+	defaultLargeTouchTargets,
+	defaultUiTextScale,
+	MAP_STORE_STORAGE_KEY,
+} from '../display-defaults';
 import { getRandomLocationInBoundary } from '../geo-bounds';
 import { toLocationError } from '../errors';
 import { canShowOfflineInstallNudge, canShowPwaInstallPrompt, isStandalone } from '../pwa-install';
@@ -404,7 +410,7 @@ export function createMapStoreState(getMainStore: () => StoreState): StateCreato
 				applyFakeLocation(lat, lng);
 			},
 
-			darkMode: config.darkMode,
+			darkMode: defaultDarkMode(),
 			setDarkMode: (enabled: boolean) => set({ darkMode: enabled }),
 			batterySaverMode: config.batterySaverMode,
 			setBatterySaverMode: (enabled: boolean) => set({ batterySaverMode: enabled }),
@@ -414,9 +420,9 @@ export function createMapStoreState(getMainStore: () => StoreState): StateCreato
 			setKeepScreenOn: (enabled: boolean) => set({ keepScreenOn: enabled }),
 			offRouteAlertEnabled: false,
 			setOffRouteAlertEnabled: (enabled: boolean) => set({ offRouteAlertEnabled: enabled }),
-			largeTouchTargets: config.largeTouchTargets,
+			largeTouchTargets: defaultLargeTouchTargets(),
 			setLargeTouchTargets: (enabled: boolean) => set({ largeTouchTargets: enabled }),
-			uiTextScale: config.uiTextScale,
+			uiTextScale: defaultUiTextScale(),
 			setUiTextScale: (scale: UiTextScale) => set({ uiTextScale: scale }),
 			showSections: config.showSections,
 			gradeTintedTrail: config.gradeTintedTrail,
@@ -1990,7 +1996,7 @@ export function createMapStore(getMainStore: () => StoreState): UseBoundStore<St
 	if (typeof window !== 'undefined') clearTripBackup();
 	return create<MapStoreState>()(
 		persist(createMapStoreState(getMainStore), {
-			name: 'cldt-map-storage',
+			name: MAP_STORE_STORAGE_KEY,
 			// 1: trail km are stored southbound (from Ilok) in both directions.
 			// Version 0 stored them in the travel frame; for a northbound user that
 			// data needs mirroring, which needs the trail length, so the migration

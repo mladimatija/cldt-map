@@ -760,15 +760,10 @@
 }
 
 /* Dark-mode skin: invert the bubble so it stays legible on dark base maps.
-   `.dark` is added to <html> by ThemeProvider for the user-toggled theme;
-   the media query covers the OS-preference default before the user toggles. */
-@media (prefers-color-scheme: dark) {
-	.distance-marker {
-		background: var(--bg-secondary);
-		color: var(--text-primary);
-		border-color: var(--cldt-blue);
-	}
-}
+   Keyed on `.dark` alone, like every other dark rule: the class is on <html>
+   before first paint (display-defaults.ts) and already follows the system's
+   colour scheme when the hiker has not chosen, so a separate media query
+   would only skin the markers dark inside an app the hiker switched to light. */
 .dark .distance-marker {
 	background: var(--bg-secondary);
 	color: var(--text-primary);
