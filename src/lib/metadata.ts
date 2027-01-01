@@ -16,7 +16,10 @@ export const siteMetadata = {
 	companyUrl: 'https://cldt.hr',
 	githubUrl: 'https://github.com/mladimatija/cldt-map',
 	twitterUsername: '',
-	ogImage: '/cldt-logo.svg',
+	/** Link-preview image, 1200x630 PNG. A PNG because the platforms that draw
+	 *  previews (messengers, social networks) do not render an SVG og:image. */
+	ogImage: '/og-image.png',
+	ogImageAlt: 'CLDT Map - interactive map of the Croatian Long Distance Trail',
 	locale: 'en_US',
 	themeColor: '#1a6986',
 };
@@ -41,6 +44,7 @@ export function generatePageMetadata(options: { title: string; description: stri
 					url: siteMetadata.ogImage,
 					width: 1200,
 					height: 630,
+					alt: siteMetadata.ogImageAlt,
 				},
 			],
 			locale: siteMetadata.locale,
@@ -50,6 +54,7 @@ export function generatePageMetadata(options: { title: string; description: stri
 			card: 'summary_large_image',
 			title,
 			description,
+			images: [siteMetadata.ogImage],
 			creator: siteMetadata.twitterUsername,
 		},
 	};

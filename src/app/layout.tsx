@@ -42,6 +42,7 @@ export const metadata: Metadata = {
 				url: siteMetadata.ogImage,
 				width: 1200,
 				height: 630,
+				alt: siteMetadata.ogImageAlt,
 			},
 		],
 		locale: siteMetadata.locale,
@@ -51,6 +52,7 @@ export const metadata: Metadata = {
 		card: 'summary_large_image',
 		title: siteMetadata.title,
 		description: siteMetadata.description,
+		images: [siteMetadata.ogImage],
 		creator: siteMetadata.twitterUsername,
 	},
 };
