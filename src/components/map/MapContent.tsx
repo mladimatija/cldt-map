@@ -25,6 +25,33 @@ import { TileDownloadCompleteToast } from '@/components/map/TileDownloadComplete
 import { ProgressMilestoneToast } from '@/components/map/ProgressMilestoneToast';
 import { TripReplaceUndoToast } from '@/components/map/TripReplaceUndoToast';
 import { MapAppearanceFilter } from '@/components/map/MapAppearanceFilter';
+// Always on the map from the first frame: imported directly, so they arrive in
+// this chunk instead of each costing a request of its own after it. dynamic()
+// below is kept for what is large (the control rail, the chart) or only
+// rendered once something is switched on.
+import ZoomControls from '@/components/map/controls/MapControlsZoomControls';
+import TrailRoute from '@/components/map/TrailRoute';
+import SeasonalStatusTrailLayer from '@/components/map/SeasonalStatusTrailLayer';
+import LocationControls from '@/components/map/controls/MapControlsLocationControls';
+import MapMarkers from '@/components/map/MapMarkers';
+import ShareUrlHandler from '@/components/map/ShareUrlHandler';
+import { RulerHint } from '@/components/map/controls/RulerHint';
+import { OfflineIndicator } from '@/components/map/OfflineIndicator';
+import { DemoBanner } from '@/components/map/DemoBanner';
+import { StaleCacheNotification } from '@/components/map/StaleCacheNotification';
+import { DistanceRemainingOverlay } from '@/components/map/DistanceRemainingOverlay';
+import { NavTargetOverlay } from '@/components/map/NavTargetOverlay';
+import { NoticeMarkers } from '@/components/map/NoticeMarkers';
+import SunsetSunriseMarkers from '@/components/map/SunsetSunriseMarkers';
+import { TrailDistanceMarkers } from '@/components/map/TrailDistanceMarkers';
+import { PoiMarkers } from '@/components/map/PoiMarkers';
+import { UserWaypointMarkers } from '@/components/map/UserWaypointMarkers';
+import StageBoundaryMarkers from '@/components/map/StageBoundaryMarkers';
+import GpxImportDropzone from '@/components/map/GpxImportDropzone';
+import ImportedTrackLayer from '@/components/map/ImportedTrackLayer';
+import { CompletionOverlay } from '@/components/map/CompletionOverlay';
+import MapKeyboardA11y from '@/components/map/MapKeyboardA11y';
+import { TrailA11yLiveRegion } from '@/components/map/TrailA11yLiveRegion';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { Button } from '@/components/ui/Button';
 
@@ -34,55 +61,15 @@ function MapTrailLoadingFallback(): React.ReactElement {
 }
 
 const MapControls = dynamic(() => import('@/components/map/controls/MapControls'), { ssr: false });
-const ZoomControls = dynamic(() => import('@/components/map/controls/MapControlsZoomControls'), { ssr: false });
-const TrailRoute = dynamic(() => import('@/components/map/TrailRoute'), { ssr: false });
-const SeasonalStatusTrailLayer = dynamic(() => import('@/components/map/SeasonalStatusTrailLayer'), { ssr: false });
-const LocationControls = dynamic(() => import('@/components/map/controls/MapControlsLocationControls'), { ssr: false });
-const MapMarkers = dynamic(() => import('@/components/map/MapMarkers'), { ssr: false });
-const ShareUrlHandler = dynamic(() => import('@/components/map/ShareUrlHandler'), { ssr: false });
 const ShareTripImportDialog = dynamic(
 	() => import('@/components/map/ShareTripImportDialog').then((m) => ({ default: m.ShareTripImportDialog })),
 	{ ssr: false },
 );
 const ElevationChart = dynamic(() => import('@/components/charts/ElevationChart'), { ssr: false });
-const RulerHint = dynamic(() => import('@/components/map/controls/RulerHint').then((m) => ({ default: m.RulerHint })), {
-	ssr: false,
-});
-const OfflineIndicator = dynamic(
-	() => import('@/components/map/OfflineIndicator').then((m) => ({ default: m.OfflineIndicator })),
-	{ ssr: false },
-);
-const DemoBanner = dynamic(() => import('@/components/map/DemoBanner').then((m) => ({ default: m.DemoBanner })), {
-	ssr: false,
-});
-const StaleCacheNotification = dynamic(
-	() => import('@/components/map/StaleCacheNotification').then((m) => ({ default: m.StaleCacheNotification })),
-	{ ssr: false },
-);
-const DistanceRemainingOverlay = dynamic(
-	() => import('@/components/map/DistanceRemainingOverlay').then((m) => ({ default: m.DistanceRemainingOverlay })),
-	{ ssr: false },
-);
-const NavTargetOverlay = dynamic(
-	() => import('@/components/map/NavTargetOverlay').then((m) => ({ default: m.NavTargetOverlay })),
-	{ ssr: false },
-);
 const CoachmarkTour = dynamic(
 	() => import('@/components/map/CoachmarkTour').then((m) => ({ default: m.CoachmarkTour })),
 	{ ssr: false },
 );
-const NoticeMarkers = dynamic(
-	() => import('@/components/map/NoticeMarkers').then((m) => ({ default: m.NoticeMarkers })),
-	{ ssr: false },
-);
-const SunsetSunriseMarkers = dynamic(() => import('@/components/map/SunsetSunriseMarkers'), { ssr: false });
-const TrailDistanceMarkers = dynamic(
-	() => import('@/components/map/TrailDistanceMarkers').then((m) => ({ default: m.TrailDistanceMarkers })),
-	{ ssr: false },
-);
-const PoiMarkers = dynamic(() => import('@/components/map/PoiMarkers').then((m) => ({ default: m.PoiMarkers })), {
-	ssr: false,
-});
 const WaymarkedTrailsOverlay = dynamic(
 	() => import('@/components/map/WaymarkedTrailsOverlay').then((m) => ({ default: m.WaymarkedTrailsOverlay })),
 	{ ssr: false },
@@ -91,15 +78,10 @@ const TerrainOverlays = dynamic(
 	() => import('@/components/map/TerrainOverlays').then((m) => ({ default: m.TerrainOverlays })),
 	{ ssr: false },
 );
-const UserWaypointMarkers = dynamic(
-	() => import('@/components/map/UserWaypointMarkers').then((m) => ({ default: m.UserWaypointMarkers })),
-	{ ssr: false },
-);
 const PoiImageLightbox = dynamic(
 	() => import('@/components/map/PoiImageLightbox').then((m) => ({ default: m.PoiImageLightbox })),
 	{ ssr: false },
 );
-const StageBoundaryMarkers = dynamic(() => import('@/components/map/StageBoundaryMarkers'), { ssr: false });
 const RadarOverlay = dynamic(() => import('@/components/map/RadarOverlay').then((m) => ({ default: m.RadarOverlay })), {
 	ssr: false,
 });
@@ -107,14 +89,8 @@ const RadarControls = dynamic(
 	() => import('@/components/map/RadarControls').then((m) => ({ default: m.RadarControls })),
 	{ ssr: false },
 );
-const GpxImportDropzone = dynamic(() => import('@/components/map/GpxImportDropzone'), { ssr: false });
-const ImportedTrackLayer = dynamic(() => import('@/components/map/ImportedTrackLayer'), { ssr: false });
 const SevereWeatherLayer = dynamic(
 	() => import('@/components/map/SevereWeatherLayer').then((m) => ({ default: m.SevereWeatherLayer })),
-	{ ssr: false },
-);
-const CompletionOverlay = dynamic(
-	() => import('@/components/map/CompletionOverlay').then((m) => ({ default: m.CompletionOverlay })),
 	{ ssr: false },
 );
 const ProgressPreviewOverlay = dynamic(
@@ -132,11 +108,6 @@ const MineAreaLayer = dynamic(
 );
 const TrailJunctionLayer = dynamic(
 	() => import('@/components/map/TrailJunctionLayer').then((m) => ({ default: m.TrailJunctionLayer })),
-	{ ssr: false },
-);
-const MapKeyboardA11y = dynamic(() => import('@/components/map/MapKeyboardA11y'), { ssr: false });
-const TrailA11yLiveRegion = dynamic(
-	() => import('@/components/map/TrailA11yLiveRegion').then((m) => ({ default: m.TrailA11yLiveRegion })),
 	{ ssr: false },
 );
 const TrailScrubber = dynamic(
