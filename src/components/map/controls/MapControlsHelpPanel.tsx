@@ -12,6 +12,7 @@ import { Checkbox } from '@/components/ui/Checkbox';
 import { INLINE_LINK_CLASS } from '@/components/ui/ExternalLink';
 import { useMapStore, type MapStoreState } from '@/lib/store';
 import { PREHIKE_ITEMS } from '@/lib/prehike-checklist';
+import { MapControlSheetClose } from './MapControlSheetClose';
 
 /** Secondary muted body text shared by the pre-hike intro and advice rows. */
 const PREHIKE_SECONDARY_TEXT = 'text-xs leading-snug text-gray-600 dark:text-[var(--text-secondary)]';
@@ -109,6 +110,7 @@ export function MapControlsHelpPanel(): React.ReactElement {
 			role="dialog"
 			onContextMenu={(e) => e.preventDefault()}
 		>
+			<MapControlSheetClose />
 			<h3 className="text-sm font-medium text-gray-700 dark:text-[var(--text-primary)]" id="help-panel-title">
 				{t('title')}
 			</h3>

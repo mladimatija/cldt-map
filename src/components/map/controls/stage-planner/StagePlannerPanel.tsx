@@ -13,6 +13,7 @@ import { StagesCard } from './StagesCard';
 import { JunctionsCard } from './JunctionsCard';
 import { PlanExportCard } from './PlanExportCard';
 import { SafetyContactCard } from './SafetyContactCard';
+import { MapControlSheetClose } from '../MapControlSheetClose';
 
 /** Stage planner popover: the stage highlight on the map, the cards, the reset footer and the trip brief. */
 export function StagePlannerPanel(): React.ReactElement {
@@ -48,6 +49,7 @@ export function StagePlannerPanel(): React.ReactElement {
 				onMouseDown={(e) => e.stopPropagation()}
 				onTouchStart={(e) => e.stopPropagation()}
 			>
+				<MapControlSheetClose />
 				<h3
 					className="shrink-0 text-sm font-medium text-gray-700 dark:text-[var(--text-primary)]"
 					id="stage-planner-title"

@@ -14,6 +14,7 @@ import { useMapStore, type MapStoreState } from '@/lib/store';
 import { usePopoverFocusTrap } from '@/hooks';
 import { MapControlIconButton } from './MapControlIconButton';
 import { MAP_CONTROL_PANEL_WIDTH, MAP_CONTROL_POPOVER, MAP_CONTROL_SECTION_DIVIDER } from './map-controls-constants';
+import { MapControlSheetClose } from './MapControlSheetClose';
 
 const ShareQrLoader: React.FC<{ label?: string }> = ({ label }) => (
 	<div
@@ -124,6 +125,7 @@ export function MapControlsSharePanel({
 			role="dialog"
 			onContextMenu={(e) => e.preventDefault()}
 		>
+			<MapControlSheetClose />
 			{showShareSection ? (
 				<>
 					<h3 className="text-sm font-medium text-gray-700 dark:text-[var(--text-primary)]" id="share-panel-title">

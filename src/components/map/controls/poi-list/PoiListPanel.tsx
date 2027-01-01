@@ -15,6 +15,7 @@ import { TagsCard } from './TagsCard';
 import { PoiListBody } from './PoiListBody';
 import { StarsCard } from './StarsCard';
 import { ExportCard } from './ExportCard';
+import { MapControlSheetClose } from '../MapControlSheetClose';
 
 interface PoiListPanelProps {
 	containerRef: React.RefObject<HTMLDivElement | null>;
@@ -71,6 +72,7 @@ export function PoiListPanel({ containerRef, isExpanded, onToggle, onClose }: Po
 			onMouseDown={(e) => e.stopPropagation()}
 			onTouchStart={(e) => e.stopPropagation()}
 		>
+			<MapControlSheetClose />
 			<div className="flex shrink-0 items-center justify-between gap-2">
 				<h3 className="text-sm font-medium text-gray-700 dark:text-[var(--text-primary)]" id="poi-list-title">
 					{t('listTitle')}

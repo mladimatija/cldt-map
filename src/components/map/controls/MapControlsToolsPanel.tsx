@@ -11,6 +11,7 @@ import { cn } from '@/lib/cn';
 import { MAP_CONTROL_PANEL_WIDTH, MAP_CONTROL_POPOVER } from './map-controls-constants';
 import { MapControlSectionCard } from './MapControlSectionCard';
 import { SettingsToggleRow } from './SettingsToggleRow';
+import { MapControlSheetClose } from './MapControlSheetClose';
 
 interface SliderRowProps {
 	label: string;
@@ -81,6 +82,7 @@ export function MapControlsToolsPanel({
 			onMouseDown={(e) => e.stopPropagation()}
 			onTouchStart={(e) => e.stopPropagation()}
 		>
+			<MapControlSheetClose />
 			<div className="flex shrink-0 items-center justify-between gap-2">
 				<h3 className="m-0 text-sm font-medium text-gray-700 dark:text-[var(--text-primary)]" id="tools-panel-title">
 					{t('toolsTitle')}

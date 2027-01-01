@@ -57,6 +57,7 @@ import { JournalSection } from './JournalSection';
 import { MapControlSectionCard } from './MapControlSectionCard';
 import { usePopoverFocusTrap } from '@/hooks';
 import { useAnimatedNumber } from '@/hooks/useAnimatedNumber';
+import { MapControlSheetClose } from './MapControlSheetClose';
 
 type WaypointCategoryOption = { value: WaypointCategoryId; label: string };
 
@@ -333,6 +334,7 @@ export function MapControlsProgressPanel(): React.ReactElement | null {
 			onMouseDown={(e) => e.stopPropagation()}
 			onTouchStart={(e) => e.stopPropagation()}
 		>
+			<MapControlSheetClose />
 			<h3
 				className="shrink-0 text-sm font-medium text-gray-700 dark:text-[var(--text-primary)]"
 				id="progress-panel-title"

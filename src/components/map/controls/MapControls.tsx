@@ -25,6 +25,7 @@ import {
 	IoArrowUpOutline,
 	IoCalendarOutline,
 	IoCheckmarkDoneOutline,
+	IoChevronDown,
 	IoConstructOutline,
 	IoHelpCircleOutline,
 	IoCreateOutline,
@@ -475,6 +476,11 @@ const MapControls: React.FC<MapControlsProps> = ({
 
 		const GAP_PX = 16;
 
+		const markScrollEnd = (): void => {
+			const atEnd = stack.scrollTop + stack.clientHeight >= stack.scrollHeight - 4;
+			stack.dataset.atEnd = atEnd ? 'true' : 'false';
+		};
+
 		const update = (): void => {
 			// Clear inline styles first, so we measure the stack's natural height
 			// rather than a previously capped one.
@@ -484,11 +490,16 @@ const MapControls: React.FC<MapControlsProps> = ({
 			const stackRect = stack.getBoundingClientRect();
 			const sosRect = sos.getBoundingClientRect();
 
-			if (stackRect.bottom + GAP_PX > sosRect.top) {
+			const overflowing = stackRect.bottom + GAP_PX > sosRect.top;
+			if (overflowing) {
 				const maxH = Math.max(0, sosRect.top - stackRect.top - GAP_PX);
 				stack.style.maxHeight = `${maxH}px`;
 				stack.style.overflowY = 'auto';
 			}
+			// For the "more below" chip (theme.css): the scrollbar is hidden, so
+			// the rail says itself that it scrolls, until it is scrolled to its end.
+			stack.dataset.overflowing = overflowing ? 'true' : 'false';
+			markScrollEnd();
 		};
 
 		// rAF defers the measurement until after the browser has applied any
@@ -502,6 +513,7 @@ const MapControls: React.FC<MapControlsProps> = ({
 
 		window.addEventListener('resize', scheduleUpdate);
 		window.addEventListener('orientationchange', scheduleUpdate);
+		stack.addEventListener('scroll', markScrollEnd, { passive: true });
 
 		const ro = new ResizeObserver(scheduleUpdate);
 		ro.observe(stack);
@@ -511,9 +523,12 @@ const MapControls: React.FC<MapControlsProps> = ({
 			window.removeEventListener('resize', scheduleUpdate);
 			window.removeEventListener('orientationchange', scheduleUpdate);
 			ro.disconnect();
+			stack.removeEventListener('scroll', markScrollEnd);
 			// Leave no inline styles behind when the component unmounts.
 			stack.style.maxHeight = '';
 			stack.style.overflowY = '';
+			delete stack.dataset.overflowing;
+			delete stack.dataset.atEnd;
 		};
 	}, [largeTouchTargets]);
 
@@ -699,6 +714,10 @@ const MapControls: React.FC<MapControlsProps> = ({
 							{rulerAnnouncement}
 						</div>
 					)}
+				</div>
+				{/* "More below" chip for when the rail scrolls: see theme.css. */}
+				<div aria-hidden className="map-controls-more-hint">
+					<IoChevronDown className="h-3.5 w-3.5" />
 				</div>
 			</div>
 

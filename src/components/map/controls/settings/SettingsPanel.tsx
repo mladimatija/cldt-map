@@ -17,6 +17,7 @@ import { PackPaceCard } from './PackPaceCard';
 import { NotificationsSharingCard } from './NotificationsSharingCard';
 import { OfflineMapsCard } from './OfflineMapsCard';
 import { ImportsCard } from './ImportsCard';
+import { MapControlSheetClose } from '../MapControlSheetClose';
 
 interface SettingsPanelProps {
 	containerRef: RefObject<HTMLDivElement | null>;
@@ -60,6 +61,7 @@ export function SettingsPanel({ containerRef, isExpanded, onToggle }: SettingsPa
 					ref={popoverRef}
 					role="dialog"
 				>
+					<MapControlSheetClose />
 					<h3
 						className="shrink-0 text-sm font-medium text-gray-700 dark:text-[var(--text-primary)]"
 						id="settings-panel-title"
