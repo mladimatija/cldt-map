@@ -14,7 +14,7 @@ export function Footer(): JSX.Element {
 	const t = useTranslations('footer');
 
 	return (
-		<footer className="bg-cldt-blue shadow-t-md sticky bottom-0 flex flex-col gap-2 p-3 text-white sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4">
+		<footer className="safe-area-footer bg-cldt-blue shadow-t-md sticky bottom-0 flex flex-col gap-2 p-3 text-white sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4">
 			<p className="m-0 shrink-0 text-center text-sm text-white sm:text-left">
 				Copyright &copy; 2026{' '}
 				<ExternalLink

@@ -28,7 +28,7 @@ export function Layout({
 	showHeader = true,
 }: LayoutProps): React.ReactElement {
 	return (
-		<div className="flex h-screen flex-col overflow-hidden">
+		<div className="safe-area-shell flex h-screen flex-col overflow-hidden">
 			{showHeader ? <Header overlay={overlayHeader} /> : null}
 			<main className={cn('min-h-0 flex-1 overflow-y-auto', className)}>{children}</main>
 			<Footer />

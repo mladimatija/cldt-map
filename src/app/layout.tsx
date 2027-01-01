@@ -12,6 +12,11 @@ import ThemeProvider from '@/components/common/ThemeProvider';
 
 export const viewport: Viewport = {
 	themeColor: siteMetadata.themeColor,
+	// The page draws to the screen's edges and keeps its controls clear of the
+	// notch and the home indicator itself (the safe-area rules in theme.css).
+	// Without it an installed app on an iPhone gets no insets to work with, and
+	// the bottom controls sit under the home indicator.
+	viewportFit: 'cover',
 };
 
 export const metadata: Metadata = {

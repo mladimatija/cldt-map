@@ -383,3 +383,36 @@
 		transition: none !important;
 	}
 }
+
+/* ── Safe areas (notch, rounded corners, home indicator) ──────────────────────
+   The viewport is declared viewport-fit=cover (app/layout.tsx), so the page
+   reaches the screen's edges and these rules keep content out of the parts a
+   phone covers. env() is 0 wherever there is nothing to avoid, so other
+   devices see no difference.
+   - The page shell is padded at the top and sides: everything laid out inside
+     it, the map's absolutely positioned controls included, moves with it.
+   - The footer keeps its own padding and adds the bottom inset, so its colour
+     runs under the home indicator and its links stay above it.
+   - What is fixed to the viewport ignores the shell's padding and is offset
+     itself: the control popovers, the toasts. (A bottom sheet handles its own
+     bottom inset above; full-screen overlays need none.) */
+.safe-area-shell {
+	padding-top: env(safe-area-inset-top, 0px);
+	padding-right: env(safe-area-inset-right, 0px);
+	padding-left: env(safe-area-inset-left, 0px);
+}
+.safe-area-footer {
+	padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+}
+.z-controls-popover.fixed,
+.map-panel-sheet,
+.map-tooltip--pwa.fixed {
+	margin-top: env(safe-area-inset-top, 0px);
+	margin-right: env(safe-area-inset-right, 0px);
+}
+@media (max-width: 639px) {
+	/* As a sheet the panel spans the screen: no offsets from the corner. */
+	.map-panel-sheet {
+		margin: 0 !important;
+	}
+}
