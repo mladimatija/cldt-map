@@ -335,8 +335,15 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Data files (/data/*, /*.json) and the other static files: network-first,
-    // cache fallback
+    // Bundled datasets (POIs, boundaries, OSM tags): from the cache at once,
+    // refreshed behind the response.
+    if (isBundledDataset(url)) {
+        event.respondWith(handleBundledDatasetRequest(event));
+        return;
+    }
+
+    // Notices, seasonal status and the other static files: network-first with a
+    // time limit, cache fallback
     event.respondWith(handleGenericGetRequest(event));
 });
 
@@ -458,25 +465,56 @@ async function storeTile(event, cache, url, response, replacedKey) {
     }
 }
 
+/** How long a request that has a cached copy waits for the network before the
+ *  copy answers. On a trail the usual failure is not "offline" but a signal too
+ *  weak to finish a request: fetch() then hangs for a minute before it rejects,
+ *  and a plain network-first handler leaves the app blank for all of it. */
+const NETWORK_WAIT_MS = 3000;
+
+/**
+ * Network-first with a time limit. Without a cached copy it waits for the
+ * network as long as it takes (there is nothing else to show). With one, the
+ * network gets NETWORK_WAIT_MS; after that the copy answers, and the request
+ * carries on behind it so a response that does arrive still updates the cache.
+ * Resolves with null when neither the network nor the cache has an answer.
+ */
+async function networkFirstWithTimeout(event, cacheKey) {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(cacheKey);
+    const network = fetch(event.request).then((response) => {
+        if (response && response.status === 200) cacheInBackground(event, cacheKey, response);
+        return response;
+    });
+    if (!cached) {
+        try {
+            return await network;
+        } catch {
+            return null;
+        }
+    }
+    let timer;
+    const timeout = new Promise((resolve) => {
+        timer = setTimeout(() => resolve(null), NETWORK_WAIT_MS);
+    });
+    const fresh = await Promise.race([network.catch(() => null), timeout]);
+    clearTimeout(timer);
+    if (fresh) return fresh;
+    // Keep the worker alive for the slow response, which refreshes the cache.
+    event.waitUntil(network.catch(() => undefined));
+    return cached;
+}
+
 async function handleNavigationRequest(event, url) {
     // Keyed by path alone: the page is the same for every query string (share and
     // deep links), so an offline share link still opens the app, and the cache
     // holds one entry per path instead of one per link.
     const cacheKey = url.origin + url.pathname;
-    try {
-        const networkResponse = await fetch(event.request);
-        if (networkResponse && networkResponse.status === 200) {
-            cacheInBackground(event, cacheKey, networkResponse);
-        }
-        return networkResponse;
-    } catch {
-        const cache = await caches.open(CACHE_NAME);
-        const cached = await cache.match(cacheKey);
-        if (cached) return cached;
-        const offline = await cache.match(OFFLINE_URL);
-        if (offline) return offline;
-        return new Response('Offline', {status: 200, headers: {'Content-Type': 'text/plain; charset=utf-8'}});
-    }
+    const response = await networkFirstWithTimeout(event, cacheKey);
+    if (response) return response;
+    const cache = await caches.open(CACHE_NAME);
+    const offline = await cache.match(OFFLINE_URL);
+    if (offline) return offline;
+    return new Response('Offline', {status: 200, headers: {'Content-Type': 'text/plain; charset=utf-8'}});
 }
 
 /** Cache-first for content-hashed build files. */
@@ -490,16 +528,47 @@ async function handleImmutableRequest(event) {
 }
 
 async function handleGenericGetRequest(event) {
+    return (await networkFirstWithTimeout(event, event.request)) || Response.error();
+}
+
+/** Files that say what is wrong on the trail today. They change only with a
+ *  deploy, like every bundled file, but on the first visit after one the old
+ *  worker still answers: these go to the network first, so that visit already
+ *  shows the new notices. */
+const FRESH_FIRST_FILES = ['/notices.json', '/seasonal-status.json'];
+
+/** Datasets the build ships: large, and the same until the next deploy (which
+ *  starts a new cache). */
+function isBundledDataset(url) {
+    if (FRESH_FIRST_FILES.includes(url.pathname)) return false;
+    return url.pathname.startsWith('/data/') || url.pathname.endsWith('.json');
+}
+
+/**
+ * Stale-while-revalidate for bundled datasets: the cached copy answers at once
+ * and the network refreshes it behind the response. These files are megabytes
+ * of places and outlines that the map cannot start without; waiting on the
+ * network for a copy the device already holds is the slowest part of opening
+ * the app on a weak signal.
+ */
+async function handleBundledDatasetRequest(event) {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(event.request);
+    const network = fetch(event.request).then((response) => {
+        if (response && response.status === 200) cacheInBackground(event, event.request, response);
+        return response;
+    });
+    if (cached) {
+        event.waitUntil(network.catch(() => undefined));
+        return cached;
+    }
     try {
-        const networkResponse = await fetch(event.request);
-        if (networkResponse && networkResponse.status === 200) {
-            cacheInBackground(event, event.request, networkResponse);
-        }
-        return networkResponse;
+        return await network;
     } catch {
-        return (await caches.match(event.request)) || Response.error();
+        return Response.error();
     }
 }
+
 // ── Web push (trail alert notifications) ────────────────────────────────────
 // Payload is JSON {title, body, url} sent by push-seasonal-check / push-notices-check.
 
