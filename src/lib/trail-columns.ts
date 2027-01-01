@@ -37,6 +37,8 @@ export interface TrailColumns {
 	/** Index into sectionNames, or NO_SECTION. */
 	section: Uint8Array;
 	sectionNames: string[];
+	/** ComputedTrailData.overview, as computed. */
+	overview: Uint32Array;
 }
 
 const FLOAT_COLUMNS = [
@@ -69,6 +71,7 @@ export function toTrailColumns(data: ComputedTrailData): TrailColumns {
 		gradeBand: new Uint8Array(count),
 		section: new Uint8Array(count),
 		sectionNames: [],
+		overview: data.overview,
 	};
 	const sectionIndex = new Map<string, number>();
 	for (let i = 0; i < count; i++) {
@@ -116,13 +119,17 @@ export function fromTrailColumns(columns: TrailColumns): ComputedTrailData {
 			gradeBand: columns.gradeBand[i] as EnhancedTrailPoint['gradeBand'],
 		};
 	}
-	return { hasElevation: columns.hasElevation, enhanced, metadata: columns.metadata };
+	return { hasElevation: columns.hasElevation, enhanced, overview: columns.overview, metadata: columns.metadata };
 }
 
 /** The buffers to hand over with postMessage, so the columns move instead of being copied. */
 export function trailColumnBuffers(columns: TrailColumns): ArrayBuffer[] {
 	const buffers: ArrayBuffer[] = FLOAT_COLUMNS.map((name) => columns[name].buffer as ArrayBuffer);
-	buffers.push(columns.gradeBand.buffer as ArrayBuffer, columns.section.buffer as ArrayBuffer);
+	buffers.push(
+		columns.gradeBand.buffer as ArrayBuffer,
+		columns.section.buffer as ArrayBuffer,
+		columns.overview.buffer as ArrayBuffer,
+	);
 	return buffers;
 }
 
@@ -143,6 +150,9 @@ export function isTrailColumns(value: unknown): value is TrailColumns {
 		c.gradeBand instanceof Uint8Array &&
 		c.gradeBand.length === c.count &&
 		c.section instanceof Uint8Array &&
-		c.section.length === c.count
+		c.section.length === c.count &&
+		c.overview instanceof Uint32Array &&
+		c.overview.length >= 1 &&
+		c.overview.length <= c.count
 	);
 }

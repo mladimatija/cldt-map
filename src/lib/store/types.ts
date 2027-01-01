@@ -128,6 +128,9 @@ export interface TrailMetadata {
 export interface TrailState {
 	trailPoints: LatLng[];
 	enhancedTrailPoints: EnhancedTrailPoint[];
+	/** Indices into the trail arrays of the points that draw the route at low
+	 *  zoom (ComputedTrailData.overview); null until a trail is loaded. */
+	trailOverviewIndices: Uint32Array | null;
 	highlightedTrailPoint: EnhancedTrailPoint | null;
 	tooltipPinnedFromShare: boolean;
 	/** The trail data has been applied (applyComputedTrailData). */

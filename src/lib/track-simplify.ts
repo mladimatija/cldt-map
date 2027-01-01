@@ -33,6 +33,37 @@ export function simplifyTrackPoints<T extends { lat: number; lng: number; ele?: 
 	const M_PER_DEG = 111_320;
 	const x = (p: T): number => p.lng * cosLat * M_PER_DEG;
 	const y = (p: T): number => p.lat * M_PER_DEG;
+	const keep = douglasPeuckerKeep(points, toleranceM, x, y);
+	if (heightToleranceM > 0) {
+		// Jittery heights (a recorder whose altitude jumps several metres from
+		// one point to the next) would bring back nearly every point. The
+		// tolerance doubles until the heights add a bounded number of points; a
+		// profile too noisy even then is not worth keeping point for point.
+		let keptCount = 0;
+		for (let i = 0; i < keep.length; i++) keptCount += keep[i];
+		const budget = Math.max(HEIGHT_POINTS_MIN_BUDGET, keptCount * HEIGHT_POINTS_BUDGET_FACTOR);
+		for (let tolerance = heightToleranceM; tolerance <= heightToleranceM * 8; tolerance *= 2) {
+			const withHeights = keep.slice();
+			if (keepHeights(points, withHeights, x, y, tolerance, budget)) {
+				keep.set(withHeights);
+				break;
+			}
+		}
+	}
+	const out: T[] = [];
+	for (let i = 0; i < points.length; i++) if (keep[i]) out.push(points[i]);
+	return out;
+}
+
+/** The Douglas-Peucker pass itself: marks with 1 the points a line needs to
+ *  stay within `toleranceM` of the original. Iterative, so a track of any
+ *  length cannot overflow the stack. Endpoints are always kept. */
+function douglasPeuckerKeep<T>(
+	points: readonly T[],
+	toleranceM: number,
+	x: (p: T) => number,
+	y: (p: T) => number,
+): Uint8Array {
 	const keep = new Uint8Array(points.length);
 	keep[0] = 1;
 	keep[points.length - 1] = 1;
@@ -71,25 +102,30 @@ export function simplifyTrackPoints<T extends { lat: number; lng: number; ele?: 
 			stack.push([lo, maxIdx], [maxIdx, hi]);
 		}
 	}
-	if (heightToleranceM > 0) {
-		// Jittery heights (a recorder whose altitude jumps several metres from
-		// one point to the next) would bring back nearly every point. The
-		// tolerance doubles until the heights add a bounded number of points; a
-		// profile too noisy even then is not worth keeping point for point.
-		let keptCount = 0;
-		for (let i = 0; i < keep.length; i++) keptCount += keep[i];
-		const budget = Math.max(HEIGHT_POINTS_MIN_BUDGET, keptCount * HEIGHT_POINTS_BUDGET_FACTOR);
-		for (let tolerance = heightToleranceM; tolerance <= heightToleranceM * 8; tolerance *= 2) {
-			const withHeights = keep.slice();
-			if (keepHeights(points, withHeights, x, y, tolerance, budget)) {
-				keep.set(withHeights);
-				break;
-			}
-		}
-	}
-	const out: T[] = [];
-	for (let i = 0; i < points.length; i++) if (keep[i]) out.push(points[i]);
-	return out;
+	return keep;
+}
+
+/**
+ * Indices of the points that draw a line to within `toleranceM`, in order.
+ * For showing a long line at low zoom with a fraction of its points: the
+ * caller keeps the full line and picks these out of it. No height pass: a
+ * drawn line has no profile.
+ */
+export function simplifiedIndices(points: readonly { lat: number; lng: number }[], toleranceM: number): Uint32Array {
+	if (points.length <= 2) return Uint32Array.from(points.keys());
+	const cosLat = Math.cos((points[0].lat * Math.PI) / 180);
+	const M_PER_DEG = 111_320;
+	const keep = douglasPeuckerKeep(
+		points,
+		toleranceM,
+		(p) => p.lng * cosLat * M_PER_DEG,
+		(p) => p.lat * M_PER_DEG,
+	);
+	let count = 0;
+	for (let i = 0; i < keep.length; i++) count += keep[i];
+	const indices = new Uint32Array(count);
+	for (let i = 0, k = 0; i < keep.length; i++) if (keep[i]) indices[k++] = i;
+	return indices;
 }
 
 /** Marks in `keep` the points a simplified line needs to keep its heights.

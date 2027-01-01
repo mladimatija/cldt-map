@@ -85,6 +85,7 @@ function computeClosestPointData(
 const INITIAL_TRAIL_STATE: TrailState = {
 	trailPoints: [],
 	enhancedTrailPoints: [],
+	trailOverviewIndices: null,
 	highlightedTrailPoint: null,
 	tooltipPinnedFromShare: false,
 	gpxLoaded: false,
@@ -205,6 +206,7 @@ export const createTrailSlice: StateCreator<StoreState, [], [], TrailSlice> = (s
 			},
 			gpxLoaded: true,
 			enhancedTrailPoints: data.enhanced,
+			trailOverviewIndices: data.overview,
 		});
 		get().calculateClosestPoint();
 	},

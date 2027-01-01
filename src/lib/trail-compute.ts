@@ -15,6 +15,7 @@ import { computeBearing } from './distance-utils';
 import { TRAIL_SECTIONS } from './trail-sections';
 import { parseTrackPoints } from './gpx-parser';
 import { decodeTrailBinary } from './trail-binary';
+import { simplifiedIndices } from './track-simplify';
 import type { EnhancedTrailPoint } from './store/types';
 
 export interface ComputedTrailData {
@@ -24,6 +25,10 @@ export interface ComputedTrailData {
 	 *  bearing and grade. The only copy of the route: consumers build what else
 	 *  they need (Leaflet points, distance arrays) from it. */
 	enhanced: EnhancedTrailPoint[];
+	/** Indices into `enhanced` of the points that draw the route to within
+	 *  OVERVIEW_TOLERANCE_M: what the map draws below OVERVIEW_MAX_ZOOM, where
+	 *  the difference is under a pixel and a line of every vertex is wasted work. */
+	overview: Uint32Array;
 	metadata: {
 		startPoint: { lat: number; lng: number };
 		endPoint: { lat: number; lng: number };
@@ -33,6 +38,13 @@ export interface ComputedTrailData {
 		elevationLoss: number;
 	};
 }
+
+/** How far the overview line may stray from the full one, metres. */
+const OVERVIEW_TOLERANCE_M = 20;
+/** The overview line is drawn below this zoom. At zoom 13 a pixel is about
+ *  13 m at the trail's latitude, so a 20 m tolerance stays near one pixel under
+ *  a line five pixels wide; from 13 up every vertex is drawn. */
+export const OVERVIEW_MAX_ZOOM = 13;
 
 /** Bucket an absolute grade percent into one of five bands (mirror of
  *  trail-slice's bucketGradePct). */
@@ -118,6 +130,7 @@ function computeTrailData(
 	return {
 		hasElevation,
 		enhanced,
+		overview: simplifiedIndices(enhanced, OVERVIEW_TOLERANCE_M),
 		metadata: {
 			startPoint: { lat: first.lat, lng: first.lng },
 			endPoint: { lat: last.lat, lng: last.lng },

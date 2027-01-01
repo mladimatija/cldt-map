@@ -4,7 +4,7 @@
  * Renders the CLDT trail polyline, start/finish markers, and trail info tooltip on map click or share URL.
  * Fetches GPX, builds enhanced points (distance/elevation), and syncs with the main store and map store.
  */
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { useMap } from 'react-leaflet';
 import L from 'leaflet';
@@ -38,6 +38,7 @@ import {
 } from '@/lib/surface-section-stats';
 import { TRAIL_SECTIONS, type TrailSection } from '@/lib/trail-sections';
 import { loadTrailDataset } from '@/lib/trail-loader';
+import { OVERVIEW_MAX_ZOOM } from '@/lib/trail-compute';
 import { estimatePassageDays } from '@/lib/map';
 import { clearShareUrlParams, getInitialShareUrlParams, shareParamsSkipInitialTrailFitBounds } from '@/lib/share-url';
 import { formatDistance, formatElevation } from '@/lib/format';
@@ -451,6 +452,34 @@ export default function TrailRoute({ pathOptions = DEFAULT_PATH_OPTIONS }: Trail
 		() => (trailPoints.length > 0 ? { points: trailPoints, enhanced: enhancedTrailPoints } : null),
 		[trailPoints, enhancedTrailPoints],
 	);
+
+	// Level of detail: below OVERVIEW_MAX_ZOOM the route is drawn from the
+	// overview points only (about a fifteenth of the vertices, within a pixel of
+	// the full line), so Leaflet projects and clips thousands of points per
+	// zoom instead of every vertex of a 2,220 km track. Only the drawn lines are
+	// thinned: every measurement, click and style boundary still works on the
+	// full arrays. The tier changes on zoomend, so a zoom animation finishes on
+	// the line it started with.
+	const trailOverviewIndices = useStore((state: StoreState) => state.trailOverviewIndices);
+	const [overviewTier, setOverviewTier] = useState(() => map.getZoom() < OVERVIEW_MAX_ZOOM);
+	useEffect(() => {
+		const update = (): void => setOverviewTier(map.getZoom() < OVERVIEW_MAX_ZOOM);
+		map.on('zoomend', update);
+		return () => {
+			map.off('zoomend', update);
+		};
+	}, [map]);
+	/** The Leaflet points the overview line keeps, by identity; null while the
+	 *  full line is drawn (or there is nothing to thin it with). */
+	const overviewPoints = useMemo(() => {
+		if (!overviewTier || !trailOverviewIndices || trailPoints.length === 0) return null;
+		const kept = new Set<L.LatLng>();
+		for (let i = 0; i < trailOverviewIndices.length; i++) {
+			const point = trailPoints[trailOverviewIndices[i]];
+			if (point) kept.add(point);
+		}
+		return kept;
+	}, [overviewTier, trailOverviewIndices, trailPoints]);
 
 	const tagRuns = trailOsmTagsFile?.runs ?? null;
 	const hasTagRuns = tagRuns !== null && tagRuns.length > 0;
@@ -973,8 +1002,23 @@ export default function TrailRoute({ pathOptions = DEFAULT_PATH_OPTIONS }: Trail
 		/** Adds one route polyline with click wiring. The array-of-arrays form is the
 		 *  MultiLineString case: L.polyline draws grouped runs (grade bands, tag bands,
 		 *  section groups) as one layer. */
+		/** One run of the line at the current level of detail. A run keeps its
+		 *  two ends whatever the tier, so neighbouring runs (style bands, sections)
+		 *  still meet at the vertex they share. */
+		const thinRun = (run: L.LatLng[]): L.LatLng[] => {
+			if (!overviewPoints || run.length <= 2) return run;
+			const thinned: L.LatLng[] = [run[0]];
+			for (let i = 1; i < run.length - 1; i++) {
+				if (overviewPoints.has(run[i])) thinned.push(run[i]);
+			}
+			thinned.push(run[run.length - 1]);
+			return thinned;
+		};
+		const isRunList = (latlngs: L.LatLng[] | L.LatLng[][]): latlngs is L.LatLng[][] => Array.isArray(latlngs[0]);
+
 		const addPolyline = (latlngs: L.LatLng[] | L.LatLng[][], color?: string): void => {
-			const polyline = L.polyline(latlngs, color ? { ...basePolylineOptions, color } : basePolylineOptions);
+			const drawn = isRunList(latlngs) ? latlngs.map(thinRun) : thinRun(latlngs);
+			const polyline = L.polyline(drawn, color ? { ...basePolylineOptions, color } : basePolylineOptions);
 			polyline.on('click', (e) => {
 				if (useMapStore.getState().isRulerEnabled) return;
 				lastRouteClickTimeRef.current = Date.now();
@@ -1089,6 +1133,7 @@ export default function TrailRoute({ pathOptions = DEFAULT_PATH_OPTIONS }: Trail
 	}, [
 		map,
 		geometry,
+		overviewPoints,
 		effectiveTrailStyle,
 		styleTagRuns,
 		styleDirection,
